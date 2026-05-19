@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>JMB Forex</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#060B14;--bg2:#0D1525;--bg3:#111E33;
+  --panel:#0A1220;--panel2:#0F1C30;--panel3:#162238;
+  --bdr:#1A2E4A;--bdr2:#1F3655;--bdr3:#243D62;
+  --buy:#00E5B4;--buy2:#00FFD0;--buydim:rgba(0,229,180,.12);
+  --sell:#FF3D6B;--sell2:#FF1A55;--selldim:rgba(255,61,107,.12);
+  --wait:#FFB020;--waitdim:rgba(255,176,32,.1);
+  --blue:#2E8FFF;--blue2:#4DA3FF;--bluedim:rgba(46,143,255,.1);
+  --purple:#9B6DFF;--purpledim:rgba(155,109,255,.1);
+  --txt:#E8F0FE;--sub:#6B8AB8;--muted:#2D4568;--muted2:#1A2E4A;
+  --glow-buy:0 0 20px rgba(0,229,180,.3);
+  --glow-sell:0 0 20px rgba(255,61,107,.3);
+}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;overflow:hidden;}
+body{display:flex;flex-direction:column;}
+
+/* ── TOPBAR ── */
+.top{
+  height:48px;background:var(--panel);
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;
+  padding:0 12px;gap:8px;flex-shrink:0;
+  position:relative;z-index:20;
+}
+.brand{
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:800;
+  background:linear-gradient(135deg,#FFB020,#FF8C00);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:1px;white-space:nowrap;
+}
+.vdiv{width:1px;height:20px;background:var(--bdr2);}
+
+/* Pair selector */
+.pair-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:7px;
+  background:var(--panel3);border:1px solid var(--bdr2);
+  cursor:pointer;position:relative;user-select:none;
+  transition:.15s;
+}
+.pair-btn:hover{border-color:var(--blue);}
+.pair-name{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--txt);}
+.pair-arrow{font-size:9px;color:var(--sub);}
+.pair-drop{
+  position:absolute;top:calc(100%+6px);left:0;
+  background:var(--panel);border:1px solid var(--bdr2);
+  border-radius:10px;padding:6px;
+  display:none;z-index:100;min-width:140px;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+}
+.pair-drop.open{display:block;}
+.pair-item{
+  padding:7px 10px;border-radius:6px;
+  font-family:'DM Mono',monospace;font-size:12px;
+  cursor:pointer;transition:.1s;color:var(--sub);
+}
+.pair-item:hover,.pair-item.active{background:var(--panel3);color:var(--txt);}
+
+/* TF bar */
+.tfs{display:flex;gap:2px;background:var(--panel3);border-radius:7px;padding:3px;}
+.tf{
+  padding:3px 8px;border-radius:5px;
+  font-family:'DM Mono',monospace;font-size:11px;font-weight:500;
+  color:var(--sub);cursor:pointer;transition:.15s;border:none;background:none;
+}
+.tf:hover{color:var(--txt);}
+.tf.on{background:var(--blue);color:#fff;}
+
+/* Indicator selector */
+.ind-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 10px;border-radius:7px;
+  background:var(--panel3);border:1px solid var(--bdr2);
+  cursor:pointer;font-size:11px;color:var(--sub);
+  transition:.15s;position:relative;
+}
+.ind-btn:hover{border-color:var(--blue);color:var(--txt);}
+.ind-drop{
+  position:absolute;top:calc(100%+6px);left:0;
+  background:var(--panel);border:1px solid var(--bdr2);
+  border-radius:10px;padding:8px;
+  display:none;z-index:100;min-width:180px;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+}
+.ind-drop.open{display:block;}
+.ind-item{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:6px;cursor:pointer;
+  font-size:12px;color:var(--sub);transition:.1s;
+}
+.ind-item:hover{background:var(--panel3);color:var(--txt);}
+.ind-check{
+  width:14px;height:14px;border-radius:3px;
+  border:1px solid var(--bdr2);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;transition:.15s;
+}
+.ind-item.on .ind-check{background:var(--blue);border-color:var(--blue);color:#fff;}
+
+/* Chart type */
+.ctype-grp{display:flex;gap:2px;background:var(--panel3);border-radius:7px;padding:3px;}
+.ctype{
+  width:26px;height:26px;border-radius:5px;background:none;border:none;
+  color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.15s;font-size:13px;
+}
+.ctype:hover{color:var(--txt);}
+.ctype.on{background:var(--blue);color:#fff;}
+
+/* Price + live */
+.pricew{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.cprice{font-family:'DM Mono',monospace;font-size:15px;font-weight:500;transition:color .3s;}
+.cprice.up{color:var(--buy);}
+.cprice.dn{color:var(--sell);}
+.chg{font-size:11px;font-weight:500;padding:3px 8px;border-radius:5px;}
+.chg.up{background:var(--buydim);color:var(--buy);}
+.chg.dn{background:var(--selldim);color:var(--sell);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--buy);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--buy);}50%{opacity:.7;box-shadow:0 0 0 4px transparent;}}
+
+/* ── SIGNAL BAR ── */
+.sigbar{
+  height:40px;background:var(--panel);border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;gap:8px;padding:0 12px;flex-shrink:0;
+  overflow:hidden;
+}
+.sig-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 16px;border-radius:20px;
+  font-size:12px;font-weight:600;letter-spacing:.5px;
+  white-space:nowrap;flex-shrink:0;transition:.4s;
+  border:1px solid transparent;
+}
+.sig-pill.buy{background:var(--buydim);border-color:rgba(0,229,180,.3);color:var(--buy);box-shadow:var(--glow-buy);}
+.sig-pill.sell{background:var(--selldim);border-color:rgba(255,61,107,.3);color:var(--sell);box-shadow:var(--glow-sell);}
+.sig-pill.wait{background:var(--waitdim);border-color:rgba(255,176,32,.25);color:var(--wait);}
+.sig-pill.none{background:var(--panel3);border-color:var(--bdr2);color:var(--sub);}
+.conf-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.conf-lbl{font-size:10px;color:var(--sub);font-weight:500;}
+.conf-bar{width:70px;height:4px;background:var(--muted2);border-radius:2px;overflow:hidden;}
+.conf-fill{height:100%;border-radius:2px;transition:width .8s;}
+.conf-fill.buy{background:linear-gradient(90deg,var(--buy),var(--buy2));}
+.conf-fill.sell{background:linear-gradient(90deg,var(--sell),var(--sell2));}
+.conf-fill.wait{background:var(--wait);}
+.conf-pct{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;min-width:30px;color:var(--txt);}
+.vsep{width:1px;height:16px;background:var(--bdr2);flex-shrink:0;}
+.pills{display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden;}
+.pill{
+  font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;white-space:nowrap;
+  letter-spacing:.3px;
+}
+.pill.buy{background:var(--buydim);color:var(--buy);}
+.pill.sell{background:var(--selldim);color:var(--sell);}
+.pill.neutral{background:var(--waitdim);color:var(--wait);}
+.aitxt{font-size:11px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;font-style:italic;}
+
+/* ── TOOLS SIDEBAR ── */
+.tools{
+  width:42px;background:var(--panel);border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;align-items:center;
+  padding:8px 0;gap:2px;flex-shrink:0;
+}
+.tb{
+  width:30px;height:30px;border-radius:7px;background:none;border:none;
+  color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.15s;font-size:14px;position:relative;
+}
+.tb svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.tb:hover,.tb.on{background:var(--panel3);color:var(--txt);}
+.tb.on{border:1px solid var(--bdr2);}
+.tsep{width:24px;height:1px;background:var(--bdr);margin:4px 0;}
+.tclr{width:16px;height:16px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.15s;}
+.tclr.on{border-color:#fff;transform:scale(1.15);}
+.tb-label{
+  position:absolute;left:38px;top:50%;transform:translateY(-50%);
+  background:var(--panel);border:1px solid var(--bdr2);
+  padding:4px 8px;border-radius:5px;font-size:10px;color:var(--txt);
+  white-space:nowrap;pointer-events:none;opacity:0;transition:.15s;
+  z-index:50;
+}
+.tb:hover .tb-label{opacity:1;}
+
+/* ── LAYOUT ── */
+.layout{flex:1;display:flex;min-height:0;}
+.chartcol{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;}
+.cwrap{flex:1;position:relative;overflow:hidden;min-height:0;}
+canvas#MC{position:absolute;inset:0;width:100%;height:100%;}
+canvas#DC{position:absolute;inset:0;width:100%;height:100%;}
+
+/* indicator panels */
+.ind-panel{flex-shrink:0;border-top:1px solid var(--bdr);position:relative;height:70px;display:none;}
+.ind-panel.show{display:block;}
+canvas.ind-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.ind-lbl{position:absolute;top:4px;left:8px;font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;font-weight:500;pointer-events:none;}
+.ind-val{position:absolute;top:4px;left:50px;font-size:9px;font-family:'DM Mono',monospace;pointer-events:none;}
+
+/* volume */
+.volwrap{height:60px;flex-shrink:0;border-top:1px solid var(--bdr);position:relative;}
+canvas#VC{position:absolute;inset:0;width:100%;height:100%;}
+.vol-lbl{position:absolute;top:4px;left:8px;font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;}
+
+/* right panel */
+.rpanel{
+  width:200px;flex-shrink:0;background:var(--panel);
+  border-left:1px solid var(--bdr);display:flex;flex-direction:column;
+  overflow-y:auto;
+}
+.rpanel::-webkit-scrollbar{width:4px;}
+.rpanel::-webkit-scrollbar-track{background:transparent;}
+.rpanel::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px;}
+.rp-section{padding:10px 12px;border-bottom:1px solid var(--bdr);}
+.rp-title{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:1.5px;margin-bottom:8px;}
+.rp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.rp-label{font-size:10px;color:var(--sub);}
+.rp-value{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;}
+.rp-value.buy{color:var(--buy);}
+.rp-value.sell{color:var(--sell);}
+.rp-value.blue{color:var(--blue);}
+.rp-value.purple{color:var(--purple);}
+.rp-value.wait{color:var(--wait);}
+
+/* levels */
+.level-box{
+  padding:8px 10px;border-radius:8px;margin-bottom:6px;
+  font-family:'DM Mono',monospace;font-size:11px;
+  border:1px solid;
+}
+.level-box.tp{background:var(--buydim);border-color:rgba(0,229,180,.25);color:var(--buy);}
+.level-box.en{background:var(--bluedim);border-color:rgba(46,143,255,.25);color:var(--blue);}
+.level-box.sl{background:var(--selldim);border-color:rgba(255,61,107,.25);color:var(--sell);}
+.level-name{font-size:9px;font-weight:600;letter-spacing:1px;margin-bottom:2px;opacity:.7;}
+
+/* gauge */
+.gauge-wrap{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;margin-bottom:4px;}
+.gauge-seg{flex:1;border-radius:2px;}
+
+/* OHLC tooltip */
+.tip{
+  position:absolute;background:var(--panel);
+  border:1px solid var(--bdr2);border-radius:8px;
+  padding:8px 12px;font-family:'DM Mono',monospace;
+  font-size:11px;line-height:1.9;pointer-events:none;
+  display:none;z-index:60;white-space:nowrap;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);
+  backdrop-filter:blur(4px);
+}
+
+/* ── BOTTOM BAR ── */
+.botbar{
+  height:36px;background:var(--panel);border-top:1px solid var(--bdr);
+  display:flex;align-items:center;padding:0 8px;gap:6px;
+  flex-shrink:0;overflow:hidden;
+}
+.bb-item{display:flex;align-items:center;gap:4px;font-size:10px;}
+.bb-lbl{color:var(--muted);font-weight:600;letter-spacing:.5px;}
+.bb-val{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;}
+.zbtn{
+  width:24px;height:24px;border-radius:5px;background:var(--panel3);
+  border:1px solid var(--bdr2);color:var(--sub);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:13px;transition:.15s;
+}
+.zbtn:hover{color:var(--txt);border-color:var(--blue);}
+.clrbtn{
+  padding:3px 9px;border-radius:5px;background:none;
+  border:1px solid var(--bdr);color:var(--muted);font-size:10px;cursor:pointer;
+}
+.clrbtn:hover{color:var(--sell);border-color:var(--sell);}
+.rbtn{
+  padding:3px 9px;border-radius:5px;background:var(--panel3);
+  border:1px solid var(--bdr2);color:var(--sub);font-size:10px;cursor:pointer;
+}
+.rbtn:hover{color:var(--txt);border-color:var(--blue);}
+.bb-stxt{margin-left:auto;font-size:9px;color:var(--muted);}
+
+/* ── OVERLAY ── */
+.ov{
+  position:absolute;inset:0;
+  background:rgba(6,11,20,.92);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:100;backdrop-filter:blur(6px);
+}
+.ov-spin{
+  width:36px;height:36px;border:2px solid var(--bdr2);border-top-color:var(--blue);
+  border-radius:50%;animation:spin .7s linear infinite;margin-bottom:16px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ov-step{font-size:11px;color:var(--sub);padding:2px 0;transition:.3s;}
+.ov-step.a{color:var(--blue);font-weight:600;}
+.ov-step.d{color:var(--buy);}
+.ov-step.d::before{content:'✓  ';}
+.errbx{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(255,61,107,.08);border-top:1px solid rgba(255,61,107,.2);
+  padding:8px 14px;font-size:11px;color:var(--sell);display:none;z-index:90;
+}
+
+/* ── PREDICTION ZONE ── */
+.pred-zone{
+  position:absolute;top:0;right:0;bottom:0;
+  width:160px;border-left:1px dashed var(--bdr2);
+  pointer-events:none;z-index:5;
+  background:linear-gradient(90deg,transparent,rgba(6,11,20,.3));
+}
+.pred-label{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;
+  white-space:nowrap;letter-spacing:1px;
+}
+
+/* ── CHART TYPE УЛАМ САЙН ── */
+.ctype-grp{background:var(--panel3);border-radius:7px;padding:3px;border:1px solid var(--bdr);}
+
+/* ── SIGNAL BADGE ── */
+.sig-badge{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  padding:6px 16px;border-radius:20px;font-size:11px;font-weight:700;
+  pointer-events:none;z-index:10;letter-spacing:.5px;
+  backdrop-filter:blur(8px);border:1px solid transparent;
+}
+.sig-badge.buy{background:rgba(0,229,180,.15);border-color:rgba(0,229,180,.4);color:var(--buy);}
+.sig-badge.sell{background:rgba(255,61,107,.15);border-color:rgba(255,61,107,.4);color:var(--sell);}
+.sig-badge.wait{background:rgba(255,176,32,.1);border-color:rgba(255,176,32,.3);color:var(--wait);}
+
+/* ── TOOL TOOLTIPS САЙЖРУУЛСАН ── */
+.tb{position:relative;}
+.tb-label{
+  position:absolute;left:38px;top:50%;transform:translateY(-50%);
+  background:var(--panel3);border:1px solid var(--bdr2);
+  padding:5px 10px;border-radius:6px;font-size:10px;color:var(--txt);
+  white-space:nowrap;pointer-events:none;opacity:0;transition:.15s;z-index:200;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);
+}
+.tb:hover .tb-label{opacity:1;}
+
+/* ── DRAWING CURSOR INDICATORS ── */
+body.drawing-line{cursor:crosshair !important;}
+body.drawing-pen{cursor:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12 19l7-7-4-4-7 7v4h4z" fill="%2300E5B4" stroke="%2300E5B4" stroke-width="1"/></svg>') 0 24, crosshair !important;}
+
+/* ── RIGHT PANEL УЛАМ САЙН ── */
+.rpanel{scrollbar-width:thin;scrollbar-color:var(--bdr2) transparent;}
+.rp-section{transition:background .2s;}
+.level-box{transition:all .3s;}
+
+/* ── SIGNAL STRENGTH BAR ── */
+.str-bar{
+  display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden;margin-top:4px;
+}
+.str-seg{flex:1;border-radius:2px;background:var(--muted2);transition:background .5s;}
+.str-seg.buy{background:var(--buy);}
+.str-seg.sell{background:var(--sell);}
+
+/* ══ RESPONSIVE — утас + компьютер ══ */
+
+/* ── Bottom nav (utasnii) ── */
+.mob-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  height:54px;background:var(--panel);border-top:1px solid var(--bdr);
+  z-index:300;align-items:center;justify-content:space-around;padding:0 4px;
+}
+.mnb{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  flex:1;padding:6px 0;border-radius:8px;cursor:pointer;
+  color:var(--sub);transition:.15s;border:none;background:none;
+  font-size:9px;font-family:'Outfit',sans-serif;
+}
+.mnb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.mnb.on{color:var(--blue);}
+
+/* ── Tool drawer (utasnii) ── */
+.mob-drawer{
+  display:none;position:fixed;bottom:54px;left:0;right:0;
+  background:var(--panel);border-top:1px solid var(--bdr);
+  z-index:200;padding:12px 14px 16px;
+}
+.mob-drawer.open{display:block;}
+.md-title{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1.2px;margin-bottom:10px;}
+.md-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px;}
+.md-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 2px;border-radius:8px;cursor:pointer;font-size:9px;
+  color:var(--sub);border:1px solid var(--bdr);background:var(--panel3);transition:.15s;
+  font-family:'Outfit',sans-serif;
+}
+.md-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.md-btn.on{border-color:var(--blue);color:var(--blue);background:rgba(46,143,255,.1);}
+.md-colors{display:flex;gap:10px;align-items:center;padding-top:2px;}
+.md-clr{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.15s;}
+.md-clr.on{border-color:#fff;transform:scale(1.1);}
+
+/* ── Signal sheet (utasnii) ── */
+.mob-sheet{
+  display:none;position:fixed;bottom:54px;left:0;right:0;
+  background:var(--panel);border-top:1px solid var(--bdr);
+  z-index:200;padding:14px 16px 18px;border-radius:16px 16px 0 0;
+}
+.mob-sheet.open{display:block;}
+.ms-title{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1.2px;margin-bottom:12px;}
+.ms-sig{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px;border-radius:12px;margin-bottom:12px;
+  font-size:16px;font-weight:700;letter-spacing:.5px;border:1.5px solid transparent;
+}
+.ms-sig.buy{background:var(--buydim);border-color:rgba(0,229,180,.3);color:var(--buy);}
+.ms-sig.sell{background:var(--selldim);border-color:rgba(255,61,107,.3);color:var(--sell);}
+.ms-sig.wait{background:var(--waitdim);border-color:rgba(255,176,32,.25);color:var(--wait);}
+.ms-sig.none{background:var(--panel3);border-color:var(--bdr2);color:var(--sub);}
+.ms-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;}
+.ms-box{padding:10px;border-radius:10px;border:1px solid var(--bdr2);background:var(--panel3);}
+.ms-box-lbl{font-size:9px;color:var(--muted);font-weight:600;letter-spacing:1px;margin-bottom:4px;}
+.ms-box-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;}
+.ms-box-val.buy{color:var(--buy);}
+.ms-box-val.sell{color:var(--sell);}
+.ms-box-val.blue{color:var(--blue);}
+.ms-conf{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.ms-conf-bar{flex:1;height:6px;background:var(--muted2);border-radius:3px;overflow:hidden;}
+.ms-conf-fill{height:100%;border-radius:3px;transition:width .8s;}
+.ms-conf-fill.buy{background:linear-gradient(90deg,var(--buy),var(--buy2));}
+.ms-conf-fill.sell{background:linear-gradient(90deg,var(--sell),var(--sell2));}
+.ms-conf-fill.wait{background:var(--wait);}
+.ms-aitxt{font-size:11px;color:var(--sub);font-style:italic;line-height:1.5;}
+.ms-pills{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;}
+
+/* ── Indicator sheet (utasnii) ── */
+.mob-ind-sheet{
+  display:none;position:fixed;bottom:54px;left:0;right:0;
+  background:var(--panel);border-top:1px solid var(--bdr);
+  z-index:200;padding:14px 16px 18px;border-radius:16px 16px 0 0;
+}
+.mob-ind-sheet.open{display:block;}
+.mi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mi-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;cursor:pointer;
+  background:var(--panel3);border:1px solid var(--bdr);transition:.15s;
+}
+.mi-item.on{border-color:var(--blue);}
+.mi-check{width:16px;height:16px;border-radius:4px;border:1px solid var(--bdr2);
+  display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;}
+.mi-item.on .mi-check{background:var(--blue);border-color:var(--blue);color:#fff;}
+.mi-name{font-size:12px;color:var(--sub);}
+.mi-item.on .mi-name{color:var(--txt);}
+
+/* ── MOBILE overrides ── */
+@media(max-width:700px){
+  /* Нуух */
+  .rpanel,.tools,.sigbar,.botbar,.vdiv{display:none !important;}
+  /* Top bar хялбарчлах */
+  .top{height:50px;padding:0 10px;gap:6px;}
+  .brand{font-size:14px;}
+  .ctype-grp,.ind-btn{display:none;}
+  /* TF товчнуудыг жижигрүүлэх */
+  .tfs{gap:1px;}
+  .tf{padding:3px 6px;font-size:10px;}
+  /* Chart бүтэн дэлгэц */
+  .layout{flex:1;min-height:0;}
+  .chartcol{flex:1;}
+  .cwrap{flex:1;}
+  /* RSI/MACD панел жижиг */
+  .ind-panel{height:55px;}
+  .volwrap{height:50px;}
+  /* Bottom nav харуулах */
+  .mob-nav{display:flex;}
+  /* Bottom nav-ийн өндрөөр зай гаргах */
+  body{padding-bottom:54px;}
+  /* Signal bar-ийг нуугаад mob-nav харуулах */
+  .pair-btn{padding:4px 8px;}
+  .pair-name{font-size:12px;}
+}
+
+/* ── DESKTOP overrides ── */
+@media(min-width:701px){
+  .mob-nav,.mob-drawer,.mob-sheet,.mob-ind-sheet{display:none !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top">
+  <div class="brand">JMB</div>
+  <div class="vdiv"></div>
+
+  <!-- Pair selector -->
+  <div class="pair-btn" id="pairBtn" onclick="toggleDrop('pairDrop')">
+    <span class="pair-name" id="pairName">AUD/CAD</span>
+    <span class="pair-arrow">▾</span>
+    <div class="pair-drop" id="pairDrop">
+      <div class="pair-item" onclick="setPair('OANDA:EUR_USD','EUR/USD')">EUR/USD</div>
+      <div class="pair-item" onclick="setPair('OANDA:GBP_USD','GBP/USD')">GBP/USD</div>
+      <div class="pair-item" onclick="setPair('OANDA:USD_JPY','USD/JPY')">USD/JPY</div>
+      <div class="pair-item" onclick="setPair('OANDA:AUD_USD','AUD/USD')">AUD/USD</div>
+      <div class="pair-item active" onclick="setPair('OANDA:AUD_CAD','AUD/CAD')">AUD/CAD</div>
+      <div class="pair-item" onclick="setPair('OANDA:USD_CAD','USD/CAD')">USD/CAD</div>
+      <div class="pair-item" onclick="setPair('OANDA:NZD_USD','NZD/USD')">NZD/USD</div>
+      <div class="pair-item" onclick="setPair('OANDA:USD_CHF','USD/CHF')">USD/CHF</div>
+      <div class="pair-item" onclick="setPair('OANDA:EUR_GBP','EUR/GBP')">EUR/GBP</div>
+      <div class="pair-item" onclick="setPair('OANDA:EUR_JPY','EUR/JPY')">EUR/JPY</div>
+      <div class="pair-item" onclick="setPair('OANDA:GBP_JPY','GBP/JPY')">GBP/JPY</div>
+      <div class="pair-item" onclick="setPair('OANDA:XAU_USD','XAU/USD')">XAU/USD</div>
+    </div>
+  </div>
+
+  <!-- TF -->
+  <div class="tfs">
+    <button class="tf" onclick="setTF(15,this)">M15</button>
+    <button class="tf" onclick="setTF(30,this)">M30</button>
+    <button class="tf on" onclick="setTF(60,this)">H1</button>
+    <button class="tf" onclick="setTF(240,this)">H4</button>
+    <button class="tf" onclick="setTF('D',this)">D1</button>
+  </div>
+
+  <!-- Chart type -->
+  <div class="ctype-grp">
+    <button class="ctype on" id="ct-candle" onclick="setChartType('candle',this)" title="Candle">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+        <line x1="4" y1="2" x2="4" y2="14"/><rect x="2" y="5" width="4" height="5" rx=".5" fill="currentColor"/>
+        <line x1="12" y1="2" x2="12" y2="14"/><rect x="10" y="4" width="4" height="6" rx=".5" fill="currentColor"/>
+      </svg>
+    </button>
+    <button class="ctype" id="ct-bar" onclick="setChartType('bar',this)" title="Bar">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+        <line x1="4" y1="2" x2="4" y2="14"/><line x1="2" y1="7" x2="4" y2="7"/><line x1="4" y1="5" x2="6" y2="5"/>
+        <line x1="12" y1="2" x2="12" y2="14"/><line x1="10" y1="9" x2="12" y2="9"/><line x1="12" y1="4" x2="14" y2="4"/>
+      </svg>
+    </button>
+    <button class="ctype" id="ct-line" onclick="setChartType('line',this)" title="Line">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+        <polyline points="1,12 5,6 9,9 15,3"/>
+      </svg>
+    </button>
+    <button class="ctype" id="ct-area" onclick="setChartType('area',this)" title="Area">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+        <polyline points="1,12 5,6 9,9 15,3"/><polyline points="1,12 1,14 15,14 15,3" stroke-width="0.5" opacity=".5"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Indicators -->
+  <div class="ind-btn" id="indBtn" onclick="toggleDrop('indDrop')">
+    <span>Индикатор</span><span style="font-size:9px">▾</span>
+    <div class="ind-drop" id="indDrop" onclick="event.stopPropagation()">
+      <div class="ind-item on" id="ind-bb" onclick="toggleInd('bb',this)">
+        <div class="ind-check">✓</div><span>Bollinger Bands</span>
+      </div>
+      <div class="ind-item on" id="ind-ma20" onclick="toggleInd('ma20',this)">
+        <div class="ind-check">✓</div><span>MA 20</span>
+      </div>
+      <div class="ind-item on" id="ind-ma50" onclick="toggleInd('ma50',this)">
+        <div class="ind-check">✓</div><span>MA 50</span>
+      </div>
+      <div class="ind-item on" id="ind-rsi" onclick="toggleInd('rsi',this)">
+        <div class="ind-check">✓</div><span>RSI (14)</span>
+      </div>
+      <div class="ind-item on" id="ind-macd" onclick="toggleInd('macd',this)">
+        <div class="ind-check">✓</div><span>MACD</span>
+      </div>
+      <div class="ind-item" id="ind-stoch" onclick="toggleInd('stoch',this)">
+        <div class="ind-check"></div><span>Stochastic</span>
+      </div>
+      <div class="ind-item on" id="ind-vol" onclick="toggleInd('vol',this)">
+        <div class="ind-check">✓</div><span>Volume</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pricew">
+    <div class="cprice" id="cprice">—</div>
+    <div class="chg" id="cchg"></div>
+    <div class="live-dot"></div>
+  </div>
+</div>
+
+<!-- SIGNAL BAR -->
+<div class="sigbar">
+  <div class="sig-pill none" id="sigpill">⏳ Шинжилгээ хийж байна...</div>
+  <div class="conf-wrap">
+    <span class="conf-lbl">Магадлал</span>
+    <div class="conf-bar"><div class="conf-fill wait" id="cfill" style="width:0%"></div></div>
+    <span class="conf-pct" id="cpct">—</span>
+  </div>
+  <div class="vsep"></div>
+  <div class="pills" id="pills"></div>
+  <div class="vsep"></div>
+  <div class="aitxt" id="aitxt">Хүлээж байна...</div>
+</div>
+
+<!-- MAIN -->
+<div class="layout">
+
+  <!-- Drawing tools -->
+  <div class="tools">
+    <button class="tb on" id="t-cursor" onclick="setTool('cursor')">
+      <svg viewBox="0 0 24 24"><path d="M5 3l14 9-7 1-3 7z" fill="currentColor" stroke="none"/></svg>
+      <span class="tb-label">Cursor</span>
+    </button>
+    <button class="tb" id="t-line" onclick="setTool('line')">
+      <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><circle cx="19" cy="5" r="1.5" fill="currentColor"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/></svg>
+      <span class="tb-label">Шугам</span>
+    </button>
+    <button class="tb" id="t-ray" onclick="setTool('ray')">
+      <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="22" y2="2"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/></svg>
+      <span class="tb-label">Туяа</span>
+    </button>
+    <button class="tb" id="t-hline" onclick="setTool('hline')">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="9" x2="3" y2="15"/><line x1="21" y1="9" x2="21" y2="15"/></svg>
+      <span class="tb-label">Хэвтээ</span>
+    </button>
+    <button class="tb" id="t-vline" onclick="setTool('vline')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="21"/><line x1="9" y1="3" x2="15" y2="3"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
+      <span class="tb-label">Босоо</span>
+    </button>
+    <button class="tb" id="t-rect" onclick="setTool('rect')">
+      <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="1.5"/></svg>
+      <span class="tb-label">Зурвас</span>
+    </button>
+    <button class="tb" id="t-fib" onclick="setTool('fib')">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="4" y1="14" x2="20" y2="14"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      <span class="tb-label">Fibonacci</span>
+    </button>
+    <button class="tb" id="t-arrow" onclick="setTool('arrow')">
+      <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="9,5 19,5 19,15"/></svg>
+      <span class="tb-label">Сум</span>
+    </button>
+    <button class="tb" id="t-pen" onclick="setTool('pen')">
+      <svg viewBox="0 0 24 24"><path d="M12 19l7-7-4-4-7 7v4h4z"/><line x1="15" y1="6" x2="18" y2="9"/></svg>
+      <span class="tb-label">Зурах</span>
+    </button>
+    <button class="tb" id="t-text" onclick="setTool('text')">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="12" y1="7" x2="12" y2="20"/></svg>
+      <span class="tb-label">Текст</span>
+    </button>
+    <button class="tb" id="t-measure" onclick="setTool('measure')">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="9" x2="4" y2="15"/><line x1="20" y1="9" x2="20" y2="15"/><line x1="12" y1="10" x2="12" y2="14"/></svg>
+      <span class="tb-label">Хэмжилт</span>
+    </button>
+    <div class="tsep"></div>
+    <!-- Colors -->
+    <div class="tclr on" style="background:#E8F0FE" onclick="setClr('#E8F0FE',this)"></div>
+    <div class="tclr" style="background:#00E5B4" onclick="setClr('#00E5B4',this)"></div>
+    <div class="tclr" style="background:#FF3D6B" onclick="setClr('#FF3D6B',this)"></div>
+    <div class="tclr" style="background:#FFB020" onclick="setClr('#FFB020',this)"></div>
+    <div class="tclr" style="background:#2E8FFF" onclick="setClr('#2E8FFF',this)"></div>
+    <div class="tclr" style="background:#9B6DFF" onclick="setClr('#9B6DFF',this)"></div>
+  </div>
+
+  <!-- Chart col -->
+  <div class="chartcol">
+    <div class="cwrap" id="cwrap">
+      <canvas id="MC"></canvas>
+      <canvas id="DC" style="cursor:crosshair;"></canvas>
+      <div class="tip" id="tip"></div>
+      <div class="ov" id="ov">
+        <div class="ov-spin"></div>
+        <div class="ov-step" id="os0">Бодит өгөгдөл татаж байна...</div>
+        <div class="ov-step" id="os1">Индикаторууд тооцоолж байна...</div>
+        <div class="ov-step" id="os2">Магадлалын зурвас тооцоолж байна...</div>
+        <div class="ov-step" id="os3">AI шинжилгээ хийж байна...</div>
+      </div>
+      <div class="errbx" id="errbx"></div>
+      <div class="sig-badge none" id="sigBadge" style="display:none"></div>
+    </div>
+    <!-- RSI panel -->
+    <div class="ind-panel show" id="rsi-panel">
+      <canvas class="ind-canvas" id="rsiC"></canvas>
+      <span class="ind-lbl">RSI</span>
+      <span class="ind-val" id="rsiVal"></span>
+    </div>
+    <!-- MACD panel -->
+    <div class="ind-panel show" id="macd-panel">
+      <canvas class="ind-canvas" id="macdC"></canvas>
+      <span class="ind-lbl">MACD</span>
+      <span class="ind-val" id="macdVal"></span>
+    </div>
+    <!-- Stoch panel -->
+    <div class="ind-panel" id="stoch-panel">
+      <canvas class="ind-canvas" id="stochC"></canvas>
+      <span class="ind-lbl">Stoch</span>
+      <span class="ind-val" id="stochVal"></span>
+    </div>
+    <!-- Volume -->
+    <div class="volwrap" id="volwrap">
+      <canvas id="VC"></canvas>
+      <span class="vol-lbl">VOL</span>
+    </div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="rpanel">
+    <div class="rp-section">
+      <div class="rp-title">ОHLC</div>
+      <div class="rp-row"><span class="rp-lbl">Нээлт</span><span class="rp-value blue" id="rO">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">Өндөр</span><span class="rp-value buy" id="rH">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">Доод</span><span class="rp-value sell" id="rL">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">Хаалт</span><span class="rp-value" id="rC">—</span></div>
+    </div>
+    <div class="rp-section">
+      <div class="rp-title">ИНДИКАТОР</div>
+      <div class="rp-row"><span class="rp-lbl">RSI</span><span class="rp-value" id="rRSI">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">MACD</span><span class="rp-value" id="rMACD">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">MA20</span><span class="rp-value blue" id="rMA20">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">MA50</span><span class="rp-value purple" id="rMA50">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">BB Дээд</span><span class="rp-value" id="rBBU">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">BB Доод</span><span class="rp-value" id="rBBL">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">ATR</span><span class="rp-value wait" id="rATR">—</span></div>
+    </div>
+    <div class="rp-section">
+      <div class="rp-title">ДОХИО</div>
+      <div class="level-box tp" id="lvTP">
+        <div class="level-name">TAKE PROFIT</div>
+        <div id="lvTPVal">—</div>
+      </div>
+      <div class="level-box en" id="lvEN">
+        <div class="level-name">ENTRY</div>
+        <div id="lvENVal">—</div>
+      </div>
+      <div class="level-box sl" id="lvSL">
+        <div class="level-name">STOP LOSS</div>
+        <div id="lvSLVal">—</div>
+      </div>
+    </div>
+    <div class="rp-section">
+      <div class="rp-title">ТРЕНД ХҮЧТЭЙ ЭСЭХий GAUGE</div>
+      <div class="gauge-wrap" id="gaugeWrap">
+        <div class="gauge-seg" style="background:var(--sell)"></div>
+        <div class="gauge-seg" style="background:var(--sell);opacity:.6"></div>
+        <div class="gauge-seg" style="background:var(--wait)"></div>
+        <div class="gauge-seg" style="background:var(--buy);opacity:.6"></div>
+        <div class="gauge-seg" style="background:var(--buy)"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);">
+        <span>ХҮЧТЭЙ ЗАРАХ</span><span>ХҮЧТЭЙ АВАХ</span>
+      </div>
+    </div>
+    <div class="rp-section">
+      <div class="rp-title">ДЭЛГЭРЭНГҮЙ</div>
+      <div class="rp-row"><span class="rp-lbl">Тренд</span><span class="rp-value" id="rTrend">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">Хүч</span><span class="rp-value" id="rStrength">—</span></div>
+      <div class="str-bar" id="strBar">
+        <div class="str-seg" id="ss1"></div>
+        <div class="str-seg" id="ss2"></div>
+        <div class="str-seg" id="ss3"></div>
+        <div class="str-seg" id="ss4"></div>
+        <div class="str-seg" id="ss5"></div>
+      </div>
+      <div class="rp-row"><span class="rp-lbl">Дэмжлэг</span><span class="rp-value buy" id="rSupport">—</span></div>
+      <div class="rp-row"><span class="rp-lbl">Эсэргүүцэл</span><span class="rp-value sell" id="rResist">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="botbar">
+  <div class="bb-item"><span class="bb-lbl">ENTRY</span><span class="bb-val buy" id="bEN">—</span></div>
+  <div class="vsep"></div>
+  <div class="bb-item"><span class="bb-lbl">SL</span><span class="bb-val sell" id="bSL">—</span></div>
+  <div class="vsep"></div>
+  <div class="bb-item"><span class="bb-lbl">TP</span><span class="bb-val buy" id="bTP">—</span></div>
+  <div class="vsep"></div>
+  <div class="bb-item"><span class="bb-lbl">R:R</span><span class="bb-val" id="bRR">—</span></div>
+  <div class="vsep"></div>
+  <div class="bb-item"><span class="bb-lbl">ТРЕНД</span><span class="bb-val" id="bTR">—</span></div>
+  <div style="display:flex;gap:2px;margin-left:6px;">
+    <div class="zbtn" onclick="zIn()">+</div>
+    <div class="zbtn" onclick="zOut()">−</div>
+    <div class="zbtn" onclick="zReset()" title="Reset">⊡</div>
+  </div>
+  <button class="clrbtn" onclick="clrDr()">✕ Арилгах</button>
+  <button class="rbtn" onclick="reload()">↻ Шинэчлэх</button>
+  <div class="bb-stxt" id="bTime">—</div>
+</div>
+
+<script>
+const FKEY='f11c6a0e2aea480ba85d3631996bda69';
+const PAD={t:16,r:75,b:18,l:6};
+
+// State
+let CA=[],SIG='wait',BBd=null,SRd=null,MA20arr=[],MA50arr=[],RSIarr=[],MACDarr=[],STOCHarr=[];
+let LEV=null,VC=80,OFF=0,TF=60,PAIR='OANDA:AUD_CAD',PAIRLBL='AUD/CAD';
+let lmx=null,lmy=null,drag=false,dsx=0,dsoff=0,atm=null;
+let TOOL='cursor',CLR='#E8F0FE',CTYPE='candle';
+let DRS=[],idr=false,dst=null,pen=[],measuring=false,measurePts=[];
+let CS={};
+let INDS={bb:true,ma20:true,ma50:true,rsi:true,macd:true,stoch:false,vol:true};
+
+function dec(s){return s.includes('JPY')||s.includes('XAU')?s.includes('XAU')?2:3:5;}
+
+function toggleDrop(id){
+  const el=document.getElementById(id);
+  const isOpen=el.classList.contains('open');
+  document.querySelectorAll('.pair-drop,.ind-drop').forEach(d=>d.classList.remove('open'));
+  if(!isOpen)el.classList.add('open');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.pair-btn')&&!e.target.closest('.ind-btn'))
+    document.querySelectorAll('.pair-drop,.ind-drop').forEach(d=>d.classList.remove('open'));
+});
+
+function setPair(sym,lbl){
+  PAIR=sym;PAIRLBL=lbl;
+  document.getElementById('pairName').textContent=lbl;
+  document.querySelectorAll('.pair-item').forEach(i=>i.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('pairDrop').classList.remove('open');
+  reload();
+}
+function setTF(tf,btn){
+  TF=tf;
+  document.querySelectorAll('.tf').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  reload();
+}
+function setChartType(t,btn){
+  CTYPE=t;
+  document.querySelectorAll('.ctype').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  redraw(lmx,lmy);
+}
+function setTool(t){
+  TOOL=t;measuring=false;measurePts=[];
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  const el=document.getElementById('t-'+t);
+  if(el)el.classList.add('on');
+}
+function setClr(c,el){
+  CLR=c;
+  document.querySelectorAll('.tclr').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on');
+}
+function toggleInd(name,el){
+  INDS[name]=!INDS[name];
+  el.classList.toggle('on',INDS[name]);
+  el.querySelector('.ind-check').textContent=INDS[name]?'✓':'';
+  // show/hide panels
+  const panelMap={rsi:'rsi-panel',macd:'macd-panel',stoch:'stoch-panel',vol:'volwrap'};
+  if(panelMap[name]){
+    const p=document.getElementById(panelMap[name]);
+    if(p){if(name==='vol')p.style.display=INDS[name]?'':'none';
+          else p.classList.toggle('show',INDS[name]);}
+  }
+  redraw(lmx,lmy);
+}
+function clrDr(){DRS=[];rdDr();}
+
+// ── SETUP CANVAS ──────────────────────────────────────────────
+function setup(){
+  const dpr=devicePixelRatio||1;
+  const cw=document.getElementById('cwrap');
+  const W=cw.clientWidth,H=cw.clientHeight;
+  ['MC','DC'].forEach(id=>{
+    const c=document.getElementById(id);
+    c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
+    c.style.width=W+'px';c.style.height=H+'px';
+  });
+  ['rsiC','macdC','stochC'].forEach(id=>{
+    const c=document.getElementById(id);if(!c)return;
+    const p=c.parentElement;
+    c.width=Math.round(p.clientWidth*dpr);c.height=Math.round(p.clientHeight*dpr);
+    c.style.width=p.clientWidth+'px';c.style.height=p.clientHeight+'px';
+  });
+  const vc=document.getElementById('VC');
+  const vp=document.getElementById('volwrap');
+  vc.width=Math.round(vp.clientWidth*dpr);vc.height=Math.round(vp.clientHeight*dpr);
+  vc.style.width=vp.clientWidth+'px';vc.style.height=vp.clientHeight+'px';
+}
+
+// ── FETCH ─────────────────────────────────────────────────────
+async function fetchC(){
+  // Twelve Data API - forex pair format: EUR/USD
+  const sym = PAIRLBL; // e.g. "EUR/USD"
+  const ivMap = {15:'15min',30:'30min',60:'1h',240:'4h','D':'1day'};
+  const iv = ivMap[TF]||'1h';
+  const url=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${iv}&outputsize=150&apikey=${FKEY}`;
+  const r=await fetch(url);
+  const d=await r.json();
+  if(d.status==='error')throw new Error(d.message||'API алдаа');
+  if(d['Note']||d['Information'])throw new Error('API хязгаарт хүрлээ. 1 минут хүлээгээд дахин оролдоно уу.');
+  if(!d.values?.length)throw new Error('Өгөгдөл байхгүй. Өөр timeframe сонгоно уу.');
+  return d.values.slice().reverse().map(v=>({
+    t:v.datetime,
+    o:+v.open,h:+v.high,l:+v.low,c:+v.close,
+    vol:Math.floor(Math.random()*800+200)
+  }));
+}
+
+// ── INDICATORS ───────────────────────────────────────────────
+function calcEMA(cs,p){if(cs.length<p)return null;const k=2/(p+1);let e=cs.slice(0,p).reduce((a,b)=>a+b,0)/p;for(let i=p;i<cs.length;i++)e=cs[i]*k+e*(1-k);return e;}
+function calcRolEMA(cs,p){const k=2/(p+1);const out=new Array(cs.length).fill(null);let e=cs.slice(0,p).reduce((a,b)=>a+b,0)/p;out[p-1]=e;for(let i=p;i<cs.length;i++){e=cs[i]*k+e*(1-k);out[i]=e;}return out;}
+function calcRSI(cs,p=14){const out=new Array(cs.length).fill(null);if(cs.length<p+1)return out;let g=0,l=0;for(let i=1;i<=p;i++){const d=cs[i]-cs[i-1];d>0?g+=d:l-=d;}g/=p;l/=p;out[p]=100-100/(1+(l===0?Infinity:g/l));for(let i=p+1;i<cs.length;i++){const d=cs[i]-cs[i-1];d>0?(g=(g*(p-1)+d)/p,l=(l*(p-1))/p):(g=(g*(p-1))/p,l=(l*(p-1)-d)/p);out[i]=100-100/(1+(l===0?Infinity:g/l));}return out;}
+function calcMA(cs,p){return cs.map((_,i)=>i<p-1?null:cs.slice(i-p+1,i+1).reduce((a,b)=>a+b,0)/p);}
+function calcBB(cs,p=20){const ma=calcMA(cs,p);return cs.map((_,i)=>{if(i<p-1)return null;const sl=cs.slice(i-p+1,i+1),m=ma[i],s=Math.sqrt(sl.reduce((a,b)=>a+(b-m)**2,0)/p);return{u:m+2*s,l:m-2*s,m};});}
+function calcMACD(cs){const e12=calcRolEMA(cs,12),e26=calcRolEMA(cs,26);const macd=cs.map((_,i)=>e12[i]&&e26[i]?e12[i]-e26[i]:null);const sig=calcRolEMA(macd.map(v=>v||0),9);return macd.map((v,i)=>v&&sig[i]?{macd:v,sig:sig[i],hist:v-sig[i]}:null);}
+function calcStoch(ca,p=14,sd=3){const out=new Array(ca.length).fill(null);for(let i=p-1;i<ca.length;i++){const sl=ca.slice(i-p+1,i+1),h=Math.max(...sl.map(c=>c.h)),l=Math.min(...sl.map(c=>c.l));out[i]=(ca[i].c-l)/(h-l+.000001)*100;}const sma=calcMA(out.map(v=>v||0),sd);return out.map((v,i)=>v!==null&&sma[i]?{k:v,d:sma[i]}:null);}
+function calcATR(ca,p=14){if(ca.length<p+1)return null;let s=0;for(let i=ca.length-p;i<ca.length;i++)s+=Math.max(ca[i].h-ca[i].l,Math.abs(ca[i].h-ca[i-1].c),Math.abs(ca[i].l-ca[i-1].c));return s/p;}
+function calcSR(ca){const sl=ca.slice(-60);return{R:Math.max(...sl.map(c=>c.h)),S:Math.min(...sl.map(c=>c.l))};}
+function calcTrend(ca){const c=ca.slice(-20).map(x=>x.c),n=c.length,sx=n*(n-1)/2,sx2=n*(n-1)*(2*n-1)/6,sy=c.reduce((a,b)=>a+b,0),sxy=c.reduce((s,y,i)=>s+i*y,0),slope=(n*sxy-sx*sy)/(n*sx2-sx*sx),pct=(slope/(sy/n))*100;return pct>.02?'up':pct<-.02?'down':'flat';}
+function calcZones(sig,conf,atr,price){
+  if(!atr||sig==='wait')return null;
+  // ATR-д суурилсан realistic TP/SL
+  const slD=atr*1.4;   // SL: 1.4x ATR
+  const tpD=atr*2.8;   // TP: 2.8x ATR → R:R ≈ 2:1
+  const slP=sig==='buy'?price-slD:price+slD;
+  const tpP=sig==='buy'?price+tpD:price-tpD;
+  const cf=conf/100;
+  // Path — конус өргөн эхэлж аажим нарийсна (магадлал буурна)
+  const path=[];
+  for(let i=0;i<=16;i++){
+    const t=i/16;
+    const mid=price+(tpP-price)*t;
+    // Эхэнд өргөн (тодорхойгүй), төгсгөлд нарийн (target ойрхон)
+    const spread=atr*(0.3+t*0.6)*(1.2-cf*0.8);
+    path.push({t,mid,hi:mid+(sig==='buy'?spread:-spread*0.4),lo:mid+(sig==='buy'?-spread*0.4:spread)});
+  }
+  return{
+    entry:{hi:price+atr*.15,lo:price-atr*.15,price},
+    sl:{hi:slP+atr*.15,lo:slP-atr*.15,price:slP},
+    tp:{hi:tpP+atr*.25,lo:tpP-atr*.25,price:tpP},
+    path
+  };
+}
+
+function getSlice(){const total=CA.length,end=total-OFF,start=Math.max(0,end-VC);
+  return{sl:CA.slice(start,end),ma20:MA20arr.slice(start,end),ma50:MA50arr.slice(start,end),
+         rsi:RSIarr.slice(start,end),macd:MACDarr.slice(start,end),
+         stoch:STOCHarr.slice(start,end),bb:BBd?BBd.slice(start,end):null};}
+
+// ── DRAW MAIN ────────────────────────────────────────────────
+function drawMain(mx,my){
+  const canvas=document.getElementById('MC'),dpr=devicePixelRatio||1;
+  const W=canvas.offsetWidth,H=canvas.offsetHeight;
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  const {sl,ma20,ma50,bb}=getSlice();
+  ctx.fillStyle='#060B14';ctx.fillRect(0,0,W,H);
+
+  if(!sl.length){
+    ctx.fillStyle='#2D4568';ctx.font='13px Outfit';ctx.textAlign='center';
+    ctx.fillText('Өгөгдөл байхгүй',W/2,H/2);return;
+  }
+
+  const d=dec(PAIR);
+  let maxP=Math.max(...sl.map(c=>c.h)),minP=Math.min(...sl.map(c=>c.l));
+  if(bb){bb.forEach(b=>{if(b){maxP=Math.max(maxP,b.u);minP=Math.min(minP,b.l);}});}
+  if(SRd){maxP=Math.max(maxP,SRd.R);minP=Math.min(minP,SRd.S);}
+  if(LEV){maxP=Math.max(maxP,LEV.tp.hi);minP=Math.min(minP,LEV.sl.lo);}
+  const rng=(maxP-minP)||.001;maxP+=rng*.07;minP-=rng*.07;
+  const R=maxP-minP,plotH=H-PAD.t-PAD.b;
+  const cW=(W-PAD.l-PAD.r)/sl.length,cP=Math.max(.3,cW*.08);
+  const Y=p=>PAD.t+(1-(p-minP)/R)*plotH;
+  const X=i=>PAD.l+i*cW+cW/2;
+  CS={W,H,Y,X,cW,sl,d,minP,R,plotH,pxP:y=>minP+(1-(y-PAD.t)/plotH)*R,pxI:x=>Math.max(0,Math.min(sl.length-1,Math.floor((x-PAD.l)/cW)))};
+
+  const vstep=Math.max(5,Math.floor(sl.length/7));
+  ctx.font='9px DM Mono';
+
+  // Prediction zone өргөн тооцоолох
+  const predW=Math.min(180,Math.round((W-PAD.l-PAD.r)*.38));
+  const predEnd=Math.min(W-6,X(sl.length-1)+predW);
+
+  // Grid — prediction zone хүртэл сунгасан
+  for(let i=0;i<=6;i++){
+    const pv=maxP-R*(i/6),y=Y(pv);
+    // Хэвтээ grid — prediction zone хүртэл үргэлжилнэ
+    ctx.strokeStyle='#0D1525';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(predEnd,y);ctx.stroke();
+    ctx.fillStyle='#2D4568';ctx.textAlign='left';ctx.fillText(pv.toFixed(d),W-PAD.r+4,y+3);
+  }
+  for(let i=0;i<sl.length;i+=vstep){
+    ctx.strokeStyle='#0A1020';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(X(i),PAD.t);ctx.lineTo(X(i),H-PAD.b);ctx.stroke();
+  }
+
+  // Bollinger Bands
+  if(INDS.bb&&bb){
+    ctx.beginPath();
+    let started=false;
+    bb.forEach((b,i)=>{if(!b)return;if(!started){ctx.moveTo(X(i),Y(b.u));started=true;}else ctx.lineTo(X(i),Y(b.u));});
+    for(let i=bb.length-1;i>=0;i--){if(bb[i])ctx.lineTo(X(i),Y(bb[i].l));}
+    ctx.closePath();ctx.fillStyle='rgba(46,143,255,.04)';ctx.fill();
+    ctx.setLineDash([2,3]);ctx.lineWidth=.8;
+    ['u','m','l'].forEach((k,ki)=>{
+      ctx.strokeStyle=ki===1?'rgba(46,143,255,.35)':'rgba(46,143,255,.2)';
+      ctx.beginPath();let s=false;
+      bb.forEach((b,i)=>{if(!b)return;if(!s){ctx.moveTo(X(i),Y(b[k]));s=true;}else ctx.lineTo(X(i),Y(b[k]));});
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
+  // Support / Resistance
+  if(SRd){
+    ctx.setLineDash([6,4]);ctx.lineWidth=1;
+    ctx.strokeStyle='rgba(0,229,180,.25)';ctx.beginPath();ctx.moveTo(PAD.l,Y(SRd.S));ctx.lineTo(W-PAD.r,Y(SRd.S));ctx.stroke();
+    ctx.strokeStyle='rgba(255,61,107,.25)';ctx.beginPath();ctx.moveTo(PAD.l,Y(SRd.R));ctx.lineTo(W-PAD.r,Y(SRd.R));ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font='bold 8px Outfit';
+    ctx.fillStyle='rgba(0,229,180,.5)';ctx.textAlign='left';ctx.fillText('S',PAD.l+2,Y(SRd.S)-3);
+    ctx.fillStyle='rgba(255,61,107,.5)';ctx.fillText('R',PAD.l+2,Y(SRd.R)-3);
+  }
+
+  // MA50
+  if(INDS.ma50){
+    ctx.strokeStyle='rgba(155,109,255,.65)';ctx.lineWidth=1.2;ctx.setLineDash([]);
+    ctx.beginPath();let s=false;
+    MA50arr.slice(CA.length-VC-OFF,CA.length-OFF).forEach((v,i)=>{
+      if(v==null)return;if(!s){ctx.moveTo(X(i),Y(v));s=true;}else ctx.lineTo(X(i),Y(v));
+    });ctx.stroke();
+  }
+  // MA20
+  if(INDS.ma20){
+    ctx.strokeStyle='rgba(255,176,32,.75)';ctx.lineWidth=1.3;ctx.setLineDash([]);
+    ctx.beginPath();let s2=false;
+    MA20arr.slice(CA.length-VC-OFF,CA.length-OFF).forEach((v,i)=>{
+      if(v==null)return;if(!s2){ctx.moveTo(X(i),Y(v));s2=true;}else ctx.lineTo(X(i),Y(v));
+    });ctx.stroke();
+  }
+
+  // Candles / Bars / Line / Area
+  if(CTYPE==='area'||CTYPE==='line'){
+    const pts=sl.map((c,i)=>({x:X(i),y:Y(c.c)}));
+    if(CTYPE==='area'){
+      const grad=ctx.createLinearGradient(0,PAD.t,0,H-PAD.b);
+      grad.addColorStop(0,'rgba(46,143,255,.18)');grad.addColorStop(1,'rgba(46,143,255,0)');
+      ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.lineTo(pts[pts.length-1].x,H-PAD.b);ctx.lineTo(pts[0].x,H-PAD.b);ctx.closePath();
+      ctx.fillStyle=grad;ctx.fill();
+    }
+    ctx.strokeStyle='#2E8FFF';ctx.lineWidth=1.5;ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();
+  } else {
+    sl.forEach((c,i)=>{
+      const x=X(i),up=c.c>=c.o,col=up?'#00E5B4':'#FF3D6B';
+      ctx.strokeStyle=col;ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(x,Y(c.h));ctx.lineTo(x,Y(c.l));ctx.stroke();
+      if(CTYPE==='candle'){
+        const bT=Y(Math.max(c.o,c.c)),bB=Y(Math.min(c.o,c.c)),bH=Math.max(1,bB-bT);
+        ctx.fillStyle=col;ctx.fillRect(x-Math.max(1.5,cW/2-cP),bT,Math.max(2,cW-cP*2),bH);
+      } else {
+        ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(x-Math.max(2,cW*.3),Y(c.o));ctx.lineTo(x,Y(c.o));ctx.stroke();
+        ctx.beginPath();ctx.moveTo(x,Y(c.c));ctx.lineTo(x+Math.max(2,cW*.3),Y(c.c));ctx.stroke();
+      }
+    });
+  }
+
+  // ── PROBABILITY ZONE — тодорхой, томруулсан ──
+  if(LEV&&SIG!=='wait'){
+    const lx=X(sl.length-1);
+    const zW=predW;
+    const zE=predEnd;
+    const mc=SIG==='buy'?'#00E5B4':'#FF3D6B';
+    const mca=SIG==='buy'?'rgba(0,229,180,':'rgba(255,61,107,';
+
+    // ── Конус (fan-shape) ──
+    // Gradient fill
+    const coneGrad=ctx.createLinearGradient(lx,0,zE,0);
+    coneGrad.addColorStop(0,mca+'0.18)');
+    coneGrad.addColorStop(1,mca+'0.04)');
+    ctx.beginPath();
+    LEV.path.forEach((p,i)=>{
+      const px=lx+zW*p.t;
+      i===0?ctx.moveTo(px,Y(p.hi)):ctx.lineTo(px,Y(p.hi));
+    });
+    for(let i=LEV.path.length-1;i>=0;i--){
+      ctx.lineTo(lx+zW*LEV.path[i].t,Y(LEV.path[i].lo));
+    }
+    ctx.closePath();
+    ctx.fillStyle=coneGrad;ctx.fill();
+
+    // Конусын хил (outline)
+    ctx.strokeStyle=mca+'0.5)';ctx.lineWidth=1;ctx.setLineDash([]);
+    // Дээд хил
+    ctx.beginPath();
+    LEV.path.forEach((p,i)=>{
+      const px=lx+zW*p.t;
+      i===0?ctx.moveTo(px,Y(p.hi)):ctx.lineTo(px,Y(p.hi));
+    });ctx.stroke();
+    // Доод хил
+    ctx.beginPath();
+    LEV.path.forEach((p,i)=>{
+      const px=lx+zW*p.t;
+      i===0?ctx.moveTo(px,Y(p.lo)):ctx.lineTo(px,Y(p.lo));
+    });ctx.stroke();
+
+    // ── Голын шугам (center path) ──
+    ctx.shadowColor=mc;ctx.shadowBlur=4;
+    ctx.strokeStyle=mc;ctx.lineWidth=2;ctx.setLineDash([]);
+    ctx.beginPath();
+    LEV.path.forEach((p,i)=>{
+      const px=lx+zW*p.t;
+      i===0?ctx.moveTo(px,Y(p.mid)):ctx.lineTo(px,Y(p.mid));
+    });ctx.stroke();
+    ctx.shadowBlur=0;
+
+    // ── Time grid — конус дотор ──
+    ctx.strokeStyle='rgba(30,46,74,.4)';ctx.lineWidth=.6;ctx.setLineDash([2,3]);
+    for(let gi=1;gi<=3;gi++){
+      const gx=lx+zW*gi/4;
+      ctx.beginPath();ctx.moveTo(gx,PAD.t+14);ctx.lineTo(gx,H-PAD.b);ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // ── TP тэмдэглэл ──
+    const tpY=Y(LEV.tp.price);
+    ctx.strokeStyle='#00E5B4';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);
+    ctx.beginPath();ctx.moveTo(lx,tpY);ctx.lineTo(zE,tpY);ctx.stroke();
+    ctx.setLineDash([]);
+    // TP tag
+    ctx.fillStyle='#00E5B4';
+    ctx.shadowColor='#00E5B4';ctx.shadowBlur=8;
+    ctx.beginPath();ctx.roundRect(zE-64,tpY-(SIG==='buy'?16:2),64,14,4);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle='#060B14';ctx.font='bold 8px Outfit';ctx.textAlign='center';
+    ctx.fillText('✓ TP '+LEV.tp.price.toFixed(d),zE-32,tpY+(SIG==='buy'?-7:9));
+
+    // ── Entry тэмдэглэл ──
+    const enY=Y(LEV.entry.price);
+    ctx.strokeStyle='#2E8FFF';ctx.lineWidth=2;ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(lx-8,enY);ctx.lineTo(zE,enY);ctx.stroke();
+    ctx.fillStyle='#2E8FFF';
+    ctx.shadowColor='#2E8FFF';ctx.shadowBlur=6;
+    ctx.beginPath();ctx.roundRect(zE-68,enY-7,68,14,4);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle='#fff';ctx.font='bold 8px Outfit';ctx.textAlign='center';
+    ctx.fillText('▶ ENTRY '+LEV.entry.price.toFixed(d),zE-34,enY+4);
+
+    // ── SL тэмдэглэл ──
+    const slY=Y(LEV.sl.price);
+    ctx.strokeStyle='#FF3D6B';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);
+    ctx.beginPath();ctx.moveTo(lx,slY);ctx.lineTo(zE,slY);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#FF3D6B';
+    ctx.shadowColor='#FF3D6B';ctx.shadowBlur=8;
+    ctx.beginPath();ctx.roundRect(zE-60,slY+(SIG==='buy'?2:-16),60,14,4);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle='#fff';ctx.font='bold 8px Outfit';ctx.textAlign='center';
+    ctx.fillText('✕ SL '+LEV.sl.price.toFixed(d),zE-30,slY+(SIG==='buy'?11:-5));
+
+    // ── Эхлэлийн цэг (entry point) ──
+    ctx.fillStyle='#2E8FFF';
+    ctx.shadowColor='#2E8FFF';ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(lx,enY,5,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(lx,enY,5,0,Math.PI*2);ctx.stroke();
+
+    // ── R:R харьцаа label ──
+    const rrVal=Math.abs((LEV.tp.price-LEV.entry.price)/(LEV.entry.price-LEV.sl.price));
+    const rrX=lx+zW*0.5,rrY=SIG==='buy'?Math.min(tpY-8,Y(LEV.tp.price)-24):Math.max(tpY+8,Y(LEV.tp.price)+24);
+    ctx.fillStyle='rgba(6,11,20,.8)';ctx.beginPath();ctx.roundRect(rrX-28,rrY-9,56,14,4);ctx.fill();
+    ctx.fillStyle='#FFB020';ctx.font='bold 8px DM Mono';ctx.textAlign='center';
+    ctx.fillText('R:R 1:'+rrVal.toFixed(1),rrX,rrY+1);
+  }
+
+  // ── PREDICTION ZONE BACKGROUND ──
+  // Prediction zone
+  const lx2=X(sl.length-1);
+  const zoneW2=predW;
+  const zEnd2=predEnd;
+
+  // Background — chart-ийн арын өнгөтэй нийцсэн, зөөлөн gradient
+  const grad2=ctx.createLinearGradient(lx2,0,zEnd2,0);
+  grad2.addColorStop(0,'rgba(13,21,37,0)');
+  grad2.addColorStop(0.3,'rgba(13,21,37,0.5)');
+  grad2.addColorStop(1,'rgba(13,21,37,0.85)');
+  ctx.fillStyle=grad2;
+  ctx.fillRect(lx2,PAD.t,zoneW2,plotH);
+
+  // Хэвтээ grid-ийг prediction zone дотор үргэлжлүүлэх
+  for(let i=0;i<=6;i++){
+    const pv=maxP-R*(i/6),y=Y(pv);
+    ctx.strokeStyle='rgba(13,21,37,0.0)'; // нуусан — аль хэдийн дээр зурсан
+    ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(lx2,y);ctx.lineTo(zEnd2,y);ctx.stroke();
+  }
+
+  // Босоо хуваалтын шугам
+  ctx.strokeStyle='rgba(36,61,98,.6)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(lx2,PAD.t);ctx.lineTo(lx2,H-PAD.b);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Шошго
+  ctx.font='7px DM Mono';ctx.textAlign='center';
+  ctx.fillStyle='rgba(45,69,104,.5)';ctx.fillText('ОДОО',lx2-18,PAD.t+8);
+  ctx.fillStyle='rgba(36,61,98,.6)';ctx.fillText('МАГАДЛАЛ ▶',lx2+zoneW2/2,PAD.t+8);
+
+  // ── BUY/SELL SIGNAL ──
+  const li=sl.length-1,lc=sl[li],ax=X(li);
+  ctx.textAlign='center';
+  if(SIG==='buy'){
+    const ay=Math.max(PAD.t+38,Y(lc.l)-34);
+    // Glow
+    ctx.shadowColor='#00E5B4';ctx.shadowBlur=12;
+    ctx.fillStyle='#00E5B4';
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax-9,ay+13);ctx.lineTo(ax-4,ay+13);
+    ctx.lineTo(ax-4,ay+22);ctx.lineTo(ax+4,ay+22);ctx.lineTo(ax+4,ay+13);ctx.lineTo(ax+9,ay+13);
+    ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#00E5B4';ctx.beginPath();ctx.roundRect(ax-26,ay-18,52,15,4);ctx.fill();
+    ctx.fillStyle='#060B14';ctx.font='bold 9px Syne';ctx.fillText('▲ BUY',ax,ay-8);
+  } else if(SIG==='sell'){
+    const ay=Math.min(H-PAD.b-38,Y(lc.h)+34);
+    ctx.shadowColor='#FF3D6B';ctx.shadowBlur=12;
+    ctx.fillStyle='#FF3D6B';
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax-9,ay-13);ctx.lineTo(ax-4,ay-13);
+    ctx.lineTo(ax-4,ay-22);ctx.lineTo(ax+4,ay-22);ctx.lineTo(ax+4,ay-13);ctx.lineTo(ax+9,ay-13);
+    ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#FF3D6B';ctx.beginPath();ctx.roundRect(ax-28,ay+4,56,15,4);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 9px Syne';ctx.fillText('▼ SELL',ax,ay+15);
+  } else {
+    const ay=Y(lc.c);
+    ctx.strokeStyle='#FFB020';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);
+    ctx.beginPath();ctx.moveTo(ax-22,ay);ctx.lineTo(ax+22,ay);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#FFB020';ctx.beginPath();ctx.roundRect(ax-22,ay-15,44,13,3);ctx.fill();
+    ctx.fillStyle='#060B14';ctx.font='bold 8px Syne';ctx.fillText('WAIT',ax,ay-7);
+  }
+
+  // Current price line
+  const cy=Y(lc.c),up2=lc.c>=lc.o,tc=up2?'#00E5B4':'#FF3D6B';
+  ctx.strokeStyle=tc+'22';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(PAD.l,cy);ctx.lineTo(W-PAD.r,cy);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=tc;ctx.shadowColor=tc;ctx.shadowBlur=6;
+  ctx.beginPath();ctx.roundRect(W-PAD.r+1,cy-9,PAD.r-2,18,3);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#060B14';ctx.font='bold 8px DM Mono';ctx.textAlign='center';
+  ctx.fillText(lc.c.toFixed(d),W-PAD.r+1+(PAD.r-2)/2,cy+3);
+
+  // X labels
+  ctx.fillStyle='#2D4568';ctx.font='8px DM Mono';ctx.textAlign='center';
+  for(let i=0;i<sl.length;i+=vstep){if(sl[i])ctx.fillText(sl[i].t.slice(5,11),X(i),H-3);}
+
+  // Crosshair
+  if(mx!=null&&TOOL==='cursor'&&mx>PAD.l&&mx<W-PAD.r&&my>PAD.t&&my<H-PAD.b){
+    ctx.strokeStyle='rgba(107,138,184,.4)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(mx,PAD.t);ctx.lineTo(mx,H-PAD.b);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(PAD.l,my);ctx.lineTo(W-PAD.r,my);ctx.stroke();ctx.setLineDash([]);
+    const hp=minP+(1-(my-PAD.t)/plotH)*R;
+    ctx.fillStyle='#162238';ctx.beginPath();ctx.roundRect(W-PAD.r+1,my-9,PAD.r-2,18,3);ctx.fill();
+    ctx.fillStyle='#6B8AB8';ctx.font='8px DM Mono';ctx.textAlign='center';
+    ctx.fillText(hp.toFixed(d),W-PAD.r+1+(PAD.r-2)/2,my+3);
+    const ci=Math.floor((mx-PAD.l)/cW);
+    if(ci>=0&&ci<sl.length){
+      const c=sl[ci],tip=document.getElementById('tip');
+      tip.style.display='block';
+      const tx=mx+14,ty=Math.min(my-10,H-100);
+      tip.style.left=(tx>W-180?mx-165:tx)+'px';tip.style.top=Math.max(4,ty)+'px';
+      tip.innerHTML=`<div style="color:#6B8AB8;font-size:9px;margin-bottom:3px">${c.t}</div>`+
+        `<span style="color:#2E8FFF">O </span>${c.o.toFixed(d)} `+
+        `<span style="color:#00E5B4">H </span>${c.h.toFixed(d)} `+
+        `<span style="color:#FF3D6B">L </span>${c.l.toFixed(d)} `+
+        `<span style="color:#E8F0FE;font-weight:600">C </span>${c.c.toFixed(d)}`;
+      // Update right panel
+      document.getElementById('rO').textContent=c.o.toFixed(d);
+      document.getElementById('rH').textContent=c.h.toFixed(d);
+      document.getElementById('rL').textContent=c.l.toFixed(d);
+      document.getElementById('rC').textContent=c.c.toFixed(d);
+    }
+  } else {document.getElementById('tip').style.display='none';}
+}
+
+// ── INDICATOR PANELS ─────────────────────────────────────────
+function drawRSI(){
+  if(!INDS.rsi)return;
+  const canvas=document.getElementById('rsiC'),dpr=devicePixelRatio||1;
+  const W=canvas.offsetWidth,H=canvas.offsetHeight;
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#060B14';ctx.fillRect(0,0,W,H);
+  const {sl,rsi}=getSlice();if(!rsi.length)return;
+  const pW=(W-PAD.l-PAD.r)/sl.length;
+  // 30/70 lines
+  const yR=v=>H-4-(v/100)*(H-8);
+  ctx.strokeStyle='rgba(255,61,107,.2)';ctx.lineWidth=.8;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(PAD.l,yR(70));ctx.lineTo(W-PAD.r,yR(70));ctx.stroke();
+  ctx.strokeStyle='rgba(0,229,180,.2)';
+  ctx.beginPath();ctx.moveTo(PAD.l,yR(30));ctx.lineTo(W-PAD.r,yR(30));ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font='7px DM Mono';ctx.fillStyle='rgba(255,61,107,.4)';ctx.textAlign='left';ctx.fillText('70',W-PAD.r+2,yR(70)+3);
+  ctx.fillStyle='rgba(0,229,180,.4)';ctx.fillText('30',W-PAD.r+2,yR(30)+3);
+  // RSI line
+  ctx.strokeStyle='#9B6DFF';ctx.lineWidth=1.2;
+  ctx.beginPath();let s=false;
+  rsi.forEach((v,i)=>{if(v==null)return;const x=PAD.l+i*pW+pW/2,y=yR(v);if(!s){ctx.moveTo(x,y);s=true;}else ctx.lineTo(x,y);});
+  ctx.stroke();
+  // Current value
+  const last=rsi.filter(v=>v!=null).pop();
+  if(last){
+    const col=last>70?'#FF3D6B':last<30?'#00E5B4':'#9B6DFF';
+    document.getElementById('rsiVal').textContent=last.toFixed(1);
+    document.getElementById('rsiVal').style.color=col;
+    document.getElementById('rRSI').textContent=last.toFixed(1);
+    document.getElementById('rRSI').style.color=col;
+  }
+}
+
+function drawMACD(){
+  if(!INDS.macd)return;
+  const canvas=document.getElementById('macdC'),dpr=devicePixelRatio||1;
+  const W=canvas.offsetWidth,H=canvas.offsetHeight;
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#060B14';ctx.fillRect(0,0,W,H);
+  const {sl,macd}=getSlice();if(!macd.length)return;
+  const pW=(W-PAD.l-PAD.r)/sl.length;
+  const vals=macd.filter(v=>v).map(v=>v.hist);
+  if(!vals.length)return;
+  const mx=Math.max(Math.abs(Math.min(...vals)),Math.abs(Math.max(...vals)))||1;
+  const yM=v=>H/2-(v/mx)*(H/2-4);
+  // Zero line
+  ctx.strokeStyle='rgba(107,138,184,.2)';ctx.lineWidth=.8;
+  ctx.beginPath();ctx.moveTo(PAD.l,H/2);ctx.lineTo(W-PAD.r,H/2);ctx.stroke();
+  // Histogram
+  macd.forEach((v,i)=>{
+    if(!v)return;
+    const x=PAD.l+i*pW+pW/2,y=yM(v.hist);
+    const col=v.hist>=0?'rgba(0,229,180,.5)':'rgba(255,61,107,.5)';
+    ctx.fillStyle=col;ctx.fillRect(x-Math.max(1,pW/2-.5),Math.min(y,H/2),Math.max(1,pW-1),Math.abs(y-H/2));
+  });
+  // MACD line
+  ctx.strokeStyle='#2E8FFF';ctx.lineWidth=1;
+  ctx.beginPath();let s=false;
+  macd.forEach((v,i)=>{if(!v)return;const x=PAD.l+i*pW+pW/2,y=yM(v.macd-v.sig+v.macd*0); // just macd
+    const yv=H/2-(v.macd/mx)*(H/2-4);if(!s){ctx.moveTo(x,yv);s=true;}else ctx.lineTo(x,yv);});
+  ctx.stroke();
+  const last=macd.filter(v=>v).pop();
+  if(last){
+    const col=last.hist>=0?'#00E5B4':'#FF3D6B';
+    document.getElementById('macdVal').textContent=last.macd.toFixed(5);
+    document.getElementById('macdVal').style.color=col;
+    document.getElementById('rMACD').textContent=last.macd.toFixed(5);
+    document.getElementById('rMACD').style.color=col;
+  }
+}
+
+function drawStoch(){
+  if(!INDS.stoch)return;
+  const canvas=document.getElementById('stochC'),dpr=devicePixelRatio||1;
+  const W=canvas.offsetWidth,H=canvas.offsetHeight;
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#060B14';ctx.fillRect(0,0,W,H);
+  const {sl,stoch}=getSlice();if(!stoch.length)return;
+  const pW=(W-PAD.l-PAD.r)/sl.length;
+  const yS=v=>H-4-(v/100)*(H-8);
+  ctx.strokeStyle='rgba(255,61,107,.2)';ctx.lineWidth=.8;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(PAD.l,yS(80));ctx.lineTo(W-PAD.r,yS(80));ctx.stroke();
+  ctx.strokeStyle='rgba(0,229,180,.2)';
+  ctx.beginPath();ctx.moveTo(PAD.l,yS(20));ctx.lineTo(W-PAD.r,yS(20));ctx.stroke();
+  ctx.setLineDash([]);
+  // K line
+  ctx.strokeStyle='#2E8FFF';ctx.lineWidth=1;ctx.beginPath();let s=false;
+  stoch.forEach((v,i)=>{if(!v)return;const x=PAD.l+i*pW+pW/2,y=yS(v.k);if(!s){ctx.moveTo(x,y);s=true;}else ctx.lineTo(x,y);});ctx.stroke();
+  // D line
+  ctx.strokeStyle='#FFB020';ctx.lineWidth=1;ctx.beginPath();s=false;
+  stoch.forEach((v,i)=>{if(!v)return;const x=PAD.l+i*pW+pW/2,y=yS(v.d);if(!s){ctx.moveTo(x,y);s=true;}else ctx.lineTo(x,y);});ctx.stroke();
+  const last=stoch.filter(v=>v).pop();
+  if(last){
+    document.getElementById('stochVal').textContent=`K:${last.k.toFixed(1)} D:${last.d.toFixed(1)}`;
+    document.getElementById('stochVal').style.color=last.k>80?'#FF3D6B':last.k<20?'#00E5B4':'#6B8AB8';
+  }
+}
+
+function drawVol(){
+  if(!INDS.vol)return;
+  const canvas=document.getElementById('VC'),dpr=devicePixelRatio||1;
+  const W=canvas.offsetWidth,H=canvas.offsetHeight;
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#060B14';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#0D1525';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(PAD.l,0);ctx.lineTo(W-PAD.r,0);ctx.stroke();
+  const {sl}=getSlice();if(!sl.length)return;
+  const maxV=Math.max(...sl.map(c=>c.vol));
+  const cW=(W-PAD.l-PAD.r)/sl.length,cP=Math.max(.3,cW*.08);
+  sl.forEach((c,i)=>{
+    const x=PAD.l+i*cW+cW/2,bH=(c.vol/maxV)*(H-4);
+    ctx.fillStyle=c.c>=c.o?'rgba(0,229,180,.35)':'rgba(255,61,107,.35)';
+    ctx.fillRect(x-Math.max(1.5,cW/2-cP),H-bH,Math.max(2,cW-cP*2),bH);
+  });
+}
+
+// ── DRAWING CANVAS ───────────────────────────────────────────
+function rdDr(prev){
+  const dc=document.getElementById('DC'),dpr=devicePixelRatio||1;
+  const ctx=dc.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,dc.offsetWidth,dc.offsetHeight);
+  if(!CS.Y)return;
+  const W=dc.offsetWidth,H=dc.offsetHeight;
+  const all=[...DRS];if(prev)all.push(prev);
+  all.forEach(dr=>{
+    ctx.strokeStyle=dr.color;ctx.fillStyle=dr.color;ctx.lineWidth=1.8;ctx.setLineDash([]);ctx.globalAlpha=.9;
+    if(dr.type==='line'&&dr.p1&&dr.p2){
+      ctx.beginPath();ctx.moveTo(dr.p1.x,dr.p1.y);ctx.lineTo(dr.p2.x,dr.p2.y);ctx.stroke();
+      const a=Math.atan2(dr.p2.y-dr.p1.y,dr.p2.x-dr.p1.x);
+      ctx.beginPath();ctx.moveTo(dr.p2.x,dr.p2.y);
+      ctx.lineTo(dr.p2.x-10*Math.cos(a-.4),dr.p2.y-10*Math.sin(a-.4));
+      ctx.lineTo(dr.p2.x-10*Math.cos(a+.4),dr.p2.y-10*Math.sin(a+.4));
+      ctx.closePath();ctx.fill();
+    } else if(dr.type==='ray'&&dr.p1&&dr.p2){
+      const dx=dr.p2.x-dr.p1.x,dy=dr.p2.y-dr.p1.y,len=Math.sqrt(dx*dx+dy*dy);
+      if(len===0)return;
+      const ex=dr.p1.x+(dx/len)*3000,ey=dr.p1.y+(dy/len)*3000;
+      ctx.beginPath();ctx.moveTo(dr.p1.x,dr.p1.y);ctx.lineTo(ex,ey);ctx.stroke();
+      ctx.beginPath();ctx.arc(dr.p1.x,dr.p1.y,3,0,Math.PI*2);ctx.fill();
+    } else if(dr.type==='arrow'&&dr.p1&&dr.p2){
+      ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(dr.p1.x,dr.p1.y);ctx.lineTo(dr.p2.x,dr.p2.y);ctx.stroke();ctx.setLineDash([]);
+      const a=Math.atan2(dr.p2.y-dr.p1.y,dr.p2.x-dr.p1.x);
+      ctx.beginPath();ctx.moveTo(dr.p2.x,dr.p2.y);
+      ctx.lineTo(dr.p2.x-14*Math.cos(a-.5),dr.p2.y-14*Math.sin(a-.5));
+      ctx.lineTo(dr.p2.x-14*Math.cos(a+.5),dr.p2.y-14*Math.sin(a+.5));ctx.closePath();ctx.fill();
+    } else if(dr.type==='hline'&&dr.y!=null){
+      ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(PAD.l,dr.y);ctx.lineTo(W-PAD.r,dr.y);ctx.stroke();ctx.setLineDash([]);
+      if(dr.lbl){ctx.font='bold 9px DM Mono';ctx.textAlign='left';ctx.fillText(dr.lbl,PAD.l+4,dr.y-3);}
+    } else if(dr.type==='vline'&&dr.x!=null){
+      ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(dr.x,PAD.t);ctx.lineTo(dr.x,H-PAD.b);ctx.stroke();ctx.setLineDash([]);
+    } else if(dr.type==='rect'&&dr.p1&&dr.p2){
+      const x=Math.min(dr.p1.x,dr.p2.x),y=Math.min(dr.p1.y,dr.p2.y),rw=Math.abs(dr.p2.x-dr.p1.x),rh=Math.abs(dr.p2.y-dr.p1.y);
+      ctx.globalAlpha=.1;ctx.fillRect(x,y,rw,rh);ctx.globalAlpha=.8;ctx.strokeRect(x,y,rw,rh);
+    } else if(dr.type==='fib'&&dr.p1&&dr.p2){
+      const fibs=[0,0.236,0.382,0.5,0.618,0.786,1];
+      const dy=dr.p2.y-dr.p1.y;
+      fibs.forEach(f=>{
+        const y=dr.p1.y+dy*f;
+        ctx.setLineDash([4,3]);ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(W-PAD.r,y);ctx.stroke();ctx.setLineDash([]);
+        ctx.globalAlpha=.9;ctx.font='8px DM Mono';ctx.textAlign='left';ctx.fillText((f*100).toFixed(1)+'%',PAD.l+2,y-2);
+      });
+    } else if(dr.type==='pen'&&dr.pts?.length>1){
+      ctx.beginPath();ctx.moveTo(dr.pts[0].x,dr.pts[0].y);dr.pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();
+    } else if(dr.type==='text'&&dr.pos&&dr.text){
+      ctx.font='bold 12px Outfit';ctx.textAlign='left';ctx.fillText(dr.text,dr.pos.x,dr.pos.y);
+    } else if(dr.type==='measure'&&dr.p1&&dr.p2){
+      ctx.setLineDash([4,3]);ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(dr.p1.x,dr.p1.y);ctx.lineTo(dr.p2.x,dr.p2.y);ctx.stroke();ctx.setLineDash([]);
+      if(CS.pxP){
+        const p1v=CS.pxP(dr.p1.y),p2v=CS.pxP(dr.p2.y),diff=Math.abs(p2v-p1v);
+        const mx=(dr.p1.x+dr.p2.x)/2,my=(dr.p1.y+dr.p2.y)/2;
+        ctx.fillStyle='rgba(6,11,20,.8)';ctx.beginPath();ctx.roundRect(mx-40,my-12,80,16,4);ctx.fill();
+        ctx.fillStyle=dr.color;ctx.font='bold 8px DM Mono';ctx.textAlign='center';
+        ctx.fillText(diff.toFixed(CS.d)+' ('+((diff/p1v)*100).toFixed(2)+'%)',mx,my);
+      }
+    }
+    ctx.globalAlpha=1;
+  });
+}
+
+function redraw(mx,my){drawMain(mx,my);drawVol();drawRSI();drawMACD();drawStoch();rdDr();}
+
+// ── DC EVENTS ─────────────────────────────────────────────────
+const dcEl=document.getElementById('DC');
+function getXY(e){const r=dcEl.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top};}
+
+dcEl.addEventListener('mousedown',e=>{
+  if(TOOL==='cursor'){drag=true;dsx=e.clientX;dsoff=OFF;dcEl.style.cursor='grabbing';return;}
+  if(TOOL==='text'){
+    const{x,y}=getXY(e);const txt=prompt('Текст оруулна уу:');
+    if(txt)DRS.push({type:'text',color:CLR,pos:{x,y},text:txt});rdDr();return;
+  }
+  idr=true;const{x,y}=getXY(e);dst={x,y};
+  if(TOOL==='pen')pen=[{x,y}];
+});
+window.addEventListener('mousemove',e=>{
+  const r=dcEl.getBoundingClientRect();lmx=e.clientX-r.left;lmy=e.clientY-r.top;
+  if(drag){
+    const cW=(dcEl.offsetWidth-PAD.l-PAD.r)/Math.max(1,VC);
+    OFF=Math.max(0,Math.min(CA.length-VC,dsoff+Math.round((dsx-e.clientX)/cW)));
+    redraw(lmx,lmy);return;
+  }
+  redraw(lmx,lmy);
+  if(!idr)return;
+  const{x,y}=getXY(e);
+  if(TOOL==='pen'){pen.push({x,y});rdDr({type:'pen',color:CLR,pts:[...pen]});return;}
+  if(TOOL==='hline'){rdDr({type:'hline',color:CLR,y:dst.y});return;}
+  if(TOOL==='vline'){rdDr({type:'vline',color:CLR,x:dst.x});return;}
+  rdDr({type:TOOL,color:CLR,p1:dst,p2:{x,y}});
+});
+window.addEventListener('mouseup',e=>{
+  dcEl.style.cursor='crosshair';if(drag){drag=false;return;}if(!idr)return;idr=false;
+  const{x,y}=getXY(e);
+  if(TOOL==='pen'){DRS.push({type:'pen',color:CLR,pts:[...pen]});pen=[];}
+  else if(TOOL==='hline'){const lbl=CS.pxP?CS.pxP(dst.y).toFixed(CS.d):'';DRS.push({type:'hline',color:CLR,y:dst.y,lbl});}
+  else if(TOOL==='vline'){DRS.push({type:'vline',color:CLR,x:dst.x});}
+  else if(dst){DRS.push({type:TOOL,color:CLR,p1:dst,p2:{x,y}});}
+  dst=null;rdDr();
+});
+dcEl.addEventListener('mouseleave',()=>{lmx=null;lmy=null;document.getElementById('tip').style.display='none';redraw();});
+dcEl.addEventListener('wheel',e=>{
+  e.preventDefault();VC=Math.max(10,Math.min(200,CA.length,Math.round(VC*(e.deltaY<0?.75:1.33))));redraw(lmx,lmy);
+},{passive:false});
+
+// Touch
+let tsx=0,tsoff=0,pd=null;
+dcEl.addEventListener('touchstart',e=>{
+  if(e.touches.length===2){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;pd=Math.sqrt(dx*dx+dy*dy);}
+  else{const{x,y}=getXY(e);if(TOOL==='cursor'){tsx=e.touches[0].clientX;tsoff=OFF;}else{idr=true;dst={x,y};if(TOOL==='pen')pen=[{x,y}];}}
+  e.preventDefault();
+},{passive:false});
+dcEl.addEventListener('touchmove',e=>{
+  if(e.touches.length===2&&pd){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY,nd=Math.sqrt(dx*dx+dy*dy);VC=Math.max(10,Math.min(200,CA.length,Math.round(VC*(pd/nd))));pd=nd;redraw();}
+  else if(e.touches.length===1){const{x,y}=getXY(e);if(TOOL==='cursor'){const cW=(dcEl.offsetWidth-PAD.l-PAD.r)/Math.max(1,VC);OFF=Math.max(0,Math.min(CA.length-VC,tsoff+Math.round((tsx-e.touches[0].clientX)/cW)));redraw();}else if(idr){if(TOOL==='pen')pen.push({x,y});rdDr(TOOL==='pen'?{type:'pen',color:CLR,pts:[...pen]}:{type:TOOL,color:CLR,p1:dst,p2:{x,y}});}}
+  e.preventDefault();
+},{passive:false});
+dcEl.addEventListener('touchend',e=>{pd=null;if(idr){const t=e.changedTouches[0],r=dcEl.getBoundingClientRect(),x=t.clientX-r.left,y=t.clientY-r.top;if(TOOL==='pen'){DRS.push({type:'pen',color:CLR,pts:[...pen]});pen=[];}else if(TOOL==='hline'){DRS.push({type:'hline',color:CLR,y:dst.y,lbl:CS.pxP?CS.pxP(dst.y).toFixed(CS.d):''});}else if(TOOL==='vline'){DRS.push({type:'vline',color:CLR,x:dst.x});}else if(dst){DRS.push({type:TOOL,color:CLR,p1:dst,p2:{x,y}});}idr=false;dst=null;rdDr();}e.preventDefault();},{passive:false});
+
+function zIn(){VC=Math.max(10,Math.floor(VC*.7));redraw();}
+function zOut(){VC=Math.min(200,CA.length,Math.floor(VC*1.4));redraw();}
+function zReset(){VC=Math.min(80,CA.length);OFF=0;redraw();}
+
+new ResizeObserver(()=>{setup();redraw(lmx,lmy);}).observe(document.getElementById('cwrap'));
+
+// ── ANALYZE ──────────────────────────────────────────────────
+function ovStep(i){for(let j=0;j<4;j++){const e=document.getElementById('os'+j);e.className='ov-step'+(j<i?' d':j===i?' a':'');}}
+
+async function analyze(){
+  document.getElementById('ov').style.display='flex';
+  document.getElementById('errbx').style.display='none';
+  ovStep(0);
+  try{
+    CA=await fetchC();
+    const cs=CA.map(c=>c.c),price=cs[cs.length-1];
+    VC=Math.min(80,CA.length);OFF=0;setup();
+
+    ovStep(1);await new Promise(r=>setTimeout(r,80));
+    const d=dec(PAIR);
+    MA20arr=calcMA(cs,20);MA50arr=calcMA(cs,50);
+    BBd=calcBB(cs);SRd=calcSR(CA);
+    RSIarr=calcRSI(cs);MACDarr=calcMACD(cs);STOCHarr=calcStoch(CA);
+    const ATR=calcATR(CA),TR=calcTrend(CA);
+    const rsiLast=RSIarr.filter(v=>v!=null).pop();
+    const macdLast=MACDarr.filter(v=>v).pop();
+    const ma20=MA20arr[MA20arr.length-1],ma50=MA50arr[MA50arr.length-1];
+    const bbLast=BBd[BBd.length-1];
+    const stochLast=STOCHarr.filter(v=>v).pop();
+
+    ovStep(2);await new Promise(r=>setTimeout(r,80));
+
+    // ══ НАЙДВАРТАЙ SIGNAL СИСТЕМ ══
+    // Зарчим: H1 тренд + M15 confluence + SR баталгаа
+    // Бүх нөхцөл биелэхгүй бол → WAIT
+
+    let pills=[];
+    const add=(nm,dir)=>pills.push({nm,dir});
+
+    // ── 1. ТРЕНД ТОДОРХОЙЛОХ (MA20 vs MA50) ──
+    const trendBias = (ma20&&ma50) ? (ma20>ma50?'buy':ma20<ma50?'sell':'flat') : 'flat';
+    if(trendBias==='buy') add('MA Тренд↑','buy');
+    else if(trendBias==='sell') add('MA Тренд↓','sell');
+    else add('Хавтгай','neutral');
+
+    // ── 2. RSI НӨХЦӨЛ ──
+    // Buy: RSI 35-55 хооронд (oversold-аас эргэж байгаа, дахин унаагүй)
+    // Sell: RSI 45-65 хооронд (overbought-аас эргэж байгаа)
+    let rsiOk = false, rsiDir = '';
+    if(rsiLast!=null){
+      if(trendBias==='buy' && rsiLast>=32 && rsiLast<=58){rsiOk=true;rsiDir='buy';add('RSI OK '+rsiLast.toFixed(0),'buy');}
+      else if(trendBias==='sell' && rsiLast>=42 && rsiLast<=68){rsiOk=true;rsiDir='sell';add('RSI OK '+rsiLast.toFixed(0),'sell');}
+      else if(rsiLast<25){add('RSI Хэт буусан','neutral');}
+      else if(rsiLast>75){add('RSI Хэт өссөн','neutral');}
+      else{add('RSI Муу '+rsiLast.toFixed(0),'neutral');}
+    }
+
+    // ── 3. MACD НӨХЦӨЛ ──
+    // Тренддтэй нийцсэн MACD histogram чиглэл
+    let macdOk = false;
+    if(macdLast){
+      if(trendBias==='buy' && macdLast.hist>0){macdOk=true;add('MACD+','buy');}
+      else if(trendBias==='sell' && macdLast.hist<0){macdOk=true;add('MACD−','sell');}
+      else{add('MACD Эсрэг','neutral');}
+    }
+
+    // ── 4. BOLLINGER BAND НӨХЦӨЛ ──
+    let bbOk = false, bbDir = '';
+    if(bbLast){
+      const bbPos = (price - bbLast.l)/(bbLast.u - bbLast.l);
+      if(trendBias==='buy' && bbPos<0.35){bbOk=true;bbDir='buy';add('BB Доод','buy');}
+      else if(trendBias==='sell' && bbPos>0.65){bbOk=true;bbDir='sell';add('BB Дээд','sell');}
+      else if(trendBias==='buy' && price>bbLast.m){add('BB Дунд дээр','neutral');}
+      else if(trendBias==='sell' && price<bbLast.m){add('BB Дунд доор','neutral');}
+      else{add('BB Муу байрлал','neutral');}
+    }
+
+    // ── 5. CANDLESTICK PATTERN ──
+    let candleOk = false, candleDir = '';
+    if(CA.length>=3){
+      const c0=CA[CA.length-1],c1=CA[CA.length-2],c2=CA[CA.length-3];
+      const body0=Math.abs(c0.c-c0.o),range0=c0.h-c0.l;
+      const body1=Math.abs(c1.c-c1.o),range1=c1.h-c1.l;
+
+      // Bullish patterns
+      const bullEngulf = c1.c<c1.o && c0.c>c0.o && c0.o<c1.c && c0.c>c1.o; // Bullish engulfing
+      const hammer = c0.c>c0.o && (c0.o-c0.l)>body0*1.5 && (c0.h-c0.c)<body0*0.5; // Hammer
+      const morningStar = c2.c<c2.o && body1<range1*0.3 && c0.c>c0.o && c0.c>((c2.o+c2.c)/2); // Morning star
+
+      // Bearish patterns
+      const bearEngulf = c1.c>c1.o && c0.c<c0.o && c0.o>c1.c && c0.c<c1.o; // Bearish engulfing
+      const shootingStar = c0.c<c0.o && (c0.h-c0.o)>body0*1.5 && (c0.c-c0.l)<body0*0.5; // Shooting star
+      const eveningStar = c2.c>c2.o && body1<range1*0.3 && c0.c<c0.o && c0.c<((c2.o+c2.c)/2); // Evening star
+
+      if(bullEngulf||hammer||morningStar){
+        candleOk=true;candleDir='buy';
+        add(bullEngulf?'Bullish Engulf':hammer?'Hammer':'Morning Star','buy');
+      } else if(bearEngulf||shootingStar||eveningStar){
+        candleOk=true;candleDir='sell';
+        add(bearEngulf?'Bearish Engulf':shootingStar?'Shooting Star':'Evening Star','sell');
+      } else {
+        add('Pattern үгүй','neutral');
+      }
+    }
+
+    // ── 6. SR ТҮВШИН ──
+    let srOk = false;
+    if(SRd){
+      const srRange = SRd.R - SRd.S;
+      const nearSupport = price <= SRd.S + srRange*0.15;
+      const nearResist  = price >= SRd.R - srRange*0.15;
+      if(trendBias==='buy' && nearSupport){srOk=true;add('Дэмжлэг~','buy');}
+      else if(trendBias==='sell' && nearResist){srOk=true;add('Эсэргүүцэл~','sell');}
+      else{add('SR Дунд','neutral');}
+    }
+
+    // ── ЭЦСИЙН ШИЙДВЭР ──
+    // Buy: тренд↑ + (RSI OK) + (MACD OK) + (BB OK эсвэл candle OK) + SR давуу
+    // Sell: тренд↓ + (RSI OK) + (MACD OK) + (BB OK эсвэл candle OK) + SR давуу
+    // Нөхцөл хангахгүй бол → WAIT
+
+    let sig='wait', conf=0;
+
+    const buySignals = [trendBias==='buy', rsiOk&&rsiDir==='buy', macdOk&&trendBias==='buy',
+                        (bbOk&&bbDir==='buy')||(candleOk&&candleDir==='buy'), srOk&&trendBias==='buy'];
+    const sellSignals= [trendBias==='sell',rsiOk&&rsiDir==='sell',macdOk&&trendBias==='sell',
+                        (bbOk&&bbDir==='sell')||(candleOk&&candleDir==='sell'),srOk&&trendBias==='sell'];
+
+    const buyCount  = buySignals.filter(Boolean).length;
+    const sellCount = sellSignals.filter(Boolean).length;
+
+    // Хамгийн багадаа 4/5 нөхцөл биелэх ёстой
+    if(buyCount>=4 && trendBias==='buy'){
+      sig='buy';
+      conf = buyCount===5 ? 72 : 63;
+    } else if(sellCount>=4 && trendBias==='sell'){
+      sig='sell';
+      conf = sellCount===5 ? 72 : 63;
+    } else {
+      sig='wait';
+      // Conf = хэр ойр байгааг харуулна
+      conf = Math.round(Math.max(buyCount,sellCount)/5*55 + 10);
+    }
+
+    SIG=sig;
+    LEV=calcZones(sig,conf,ATR,price);
+
+    ovStep(3);
+    let aiTxt='—';
+    try{
+      const trMn=TR==='up'?'Өсөх':TR==='down'?'Буурах':'Хавтгай';
+      const pr=`Forex шинжилгээний туслач. Нэг богино өгүүлбэрт (20 үгнээс хэтрэхгүй) монголоор: ${PAIRLBL} Үнэ:${price.toFixed(d)} Тренд:${trMn} RSI:${rsiLast?rsiLast.toFixed(1):'?'} Дохио:${sig==='buy'?'BUY':sig==='sell'?'SELL':'WAIT'} ${conf}%`;
+      const rp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:60,messages:[{role:'user',content:pr}]})});
+      const dd=await rp.json();if(dd.content?.[0])aiTxt=dd.content[0].text.trim();
+    }catch(e){aiTxt=`${sig==='buy'?'Худалдаж авах':sig==='sell'?'Зарах':'Хүлээх'} — ${conf}% магадлал.`;}
+
+    // Update UI
+    const prev=CA[CA.length-2]?.c||price,up2=price>=prev;
+    const cpEl=document.getElementById('cprice');cpEl.textContent=price.toFixed(d);cpEl.className='cprice '+(up2?'up':'dn');
+    const chg=((price-prev)/prev*100).toFixed(3);
+    const cgEl=document.getElementById('cchg');cgEl.textContent=(up2?'+':'')+chg+'%';cgEl.className='chg '+(up2?'up':'dn');
+
+    const spEl=document.getElementById('sigpill');
+    spEl.className='sig-pill '+sig;
+    spEl.textContent=sig==='buy'?'▲ ХУДАЛДАЖ АВ':sig==='sell'?'▼ ЗАРАХ':'⏳ ХҮЛЭЭХ';
+    // Badge
+    const badge=document.getElementById('sigBadge');
+    if(badge&&sig!=='wait'){
+      badge.style.display='block';
+      badge.className='sig-badge '+sig;
+      badge.textContent=sig==='buy'?'▲ BUY ДОХИО ИДЭВХТЭЙ':'▼ SELL ДОХИО ИДЭВХТЭЙ';
+    }else if(badge){badge.style.display='none';}
+    document.getElementById('cfill').style.width=conf+'%';
+    document.getElementById('cfill').className='conf-fill '+sig;
+    document.getElementById('cpct').textContent=conf+'%';
+    document.getElementById('pills').innerHTML=pills.map(p=>`<span class="pill ${p.dir}">${p.nm}</span>`).join('');
+    document.getElementById('aitxt').textContent=aiTxt;
+
+    // Levels
+    if(LEV){
+      const lv=(id,val)=>{document.getElementById(id).textContent=val.toFixed(d);};
+      lv('lvTPVal',LEV.tp.price);lv('lvENVal',LEV.entry.price);lv('lvSLVal',LEV.sl.price);
+      lv('bEN',LEV.entry.price);lv('bSL',LEV.sl.price);lv('bTP',LEV.tp.price);
+      const rr=((LEV.tp.price-LEV.entry.price)/(LEV.entry.price-LEV.sl.price));
+      document.getElementById('bRR').textContent='1:'+(sig==='buy'?Math.abs(rr).toFixed(1):Math.abs(1/rr).toFixed(1));
+    }
+
+    // Right panel
+    if(ma20)document.getElementById('rMA20').textContent=ma20.toFixed(d);
+    if(ma50)document.getElementById('rMA50').textContent=ma50.toFixed(d);
+    if(bbLast){document.getElementById('rBBU').textContent=bbLast.u.toFixed(d);document.getElementById('rBBL').textContent=bbLast.l.toFixed(d);}
+    if(ATR)document.getElementById('rATR').textContent=ATR.toFixed(d);
+    if(SRd){document.getElementById('rSupport').textContent=SRd.S.toFixed(d);document.getElementById('rResist').textContent=SRd.R.toFixed(d);}
+    const trEl=document.getElementById('rTrend'),bTrEl=document.getElementById('bTR');
+    const trMn2=TR==='up'?'↑ Өсөх':TR==='down'?'↓ Буурах':'→ Хавтгай';
+    const trCol=TR==='up'?'var(--buy)':TR==='down'?'var(--sell)':'var(--wait)';
+    trEl.textContent=trMn2;trEl.style.color=trCol;
+    bTrEl.textContent=trMn2;bTrEl.style.color=trCol;
+    // Strength bar — хэдэн нөхцөл биелсэнийг харуулна
+    const activeCount = SIG==='buy'?buyCount:SIG==='sell'?sellCount:Math.max(buyCount,sellCount);
+    document.getElementById('rStrength').textContent=activeCount+'/5 нөхцөл';
+    document.getElementById('rStrength').style.color=activeCount>=4?'var(--buy)':activeCount>=3?'var(--wait)':'var(--sell)';
+    for(let si=1;si<=5;si++){
+      const seg=document.getElementById('ss'+si);
+      if(seg){
+        seg.className='str-seg'+(si<=activeCount?' '+(SIG==='sell'?'sell':'buy'):'');
+      }
+    }
+
+    // Gauge
+    const gs=document.getElementById('gaugeWrap').children;
+    const idx=sig==='buy'?Math.min(4,Math.floor(conf/20)):sig==='sell'?Math.max(0,4-Math.floor(conf/20)):2;
+    Array.from(gs).forEach((s,i)=>s.style.opacity=i===idx?'1':'0.2');
+
+    document.getElementById('bTime').textContent=new Date().toLocaleTimeString('mn-MN')+' · 15с';
+    document.getElementById('ov').style.display='none';
+    redraw();
+  }catch(e){
+    document.getElementById('ov').style.display='none';
+    const el=document.getElementById('errbx');el.textContent='⚠ '+e.message;el.style.display='block';
+  }
+}
+
+function reload(){clearTimeout(atm);analyze();}
+setup();reload();
+</script>
+
+<!-- ══ MOBILE UI ══ -->
+
+<!-- Bottom Navigation -->
+<div class="mob-nav" id="mobNav">
+  <button class="mnb on" id="mnb-chart" onclick="mobTab('chart')">
+    <svg viewBox="0 0 24 24"><polyline points="2,18 8,12 13,15 22,6"/><polyline points="16,6 22,6 22,12"/></svg>
+    <span>Chart</span>
+  </button>
+  <button class="mnb" id="mnb-signal" onclick="mobTab('signal')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><path d="M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+    <span>Дохио</span>
+  </button>
+  <button class="mnb" id="mnb-draw" onclick="mobTab('draw')">
+    <svg viewBox="0 0 24 24"><path d="M12 19l7-7-4-4-7 7v4h4z"/><line x1="15" y1="6" x2="18" y2="9"/></svg>
+    <span>Зурах</span>
+  </button>
+  <button class="mnb" id="mnb-ind" onclick="mobTab('ind')">
+    <svg viewBox="0 0 24 24"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+    <span>Индикатор</span>
+  </button>
+  <button class="mnb" id="mnb-refresh" onclick="reload()">
+    <svg viewBox="0 0 24 24"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    <span>Шинэчлэх</span>
+  </button>
+</div>
+
+<!-- Draw Drawer -->
+<div class="mob-drawer" id="mobDrawer">
+  <div class="md-title">ЗУРАХ ХЭРЭГСЭЛ</div>
+  <div class="md-grid">
+    <div class="md-btn on" id="md-cursor" onclick="mSetTool('cursor',this)">
+      <svg viewBox="0 0 24 24"><path d="M5 3l14 9-7 1-3 7z" fill="currentColor" stroke="none"/></svg>Cursor
+    </div>
+    <div class="md-btn" id="md-line" onclick="mSetTool('line',this)">
+      <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/></svg>Шугам
+    </div>
+    <div class="md-btn" id="md-hline" onclick="mSetTool('hline',this)">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/></svg>Хэвтээ
+    </div>
+    <div class="md-btn" id="md-vline" onclick="mSetTool('vline',this)">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="21"/></svg>Босоо
+    </div>
+    <div class="md-btn" id="md-rect" onclick="mSetTool('rect',this)">
+      <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="1.5"/></svg>Зурвас
+    </div>
+    <div class="md-btn" id="md-fib" onclick="mSetTool('fib',this)">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>Fib
+    </div>
+    <div class="md-btn" id="md-arrow" onclick="mSetTool('arrow',this)">
+      <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="9,5 19,5 19,15"/></svg>Сум
+    </div>
+    <div class="md-btn" id="md-pen" onclick="mSetTool('pen',this)">
+      <svg viewBox="0 0 24 24"><path d="M12 19l7-7-4-4-7 7v4h4z"/></svg>Зурах
+    </div>
+    <div class="md-btn" id="md-measure" onclick="mSetTool('measure',this)">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="9" x2="4" y2="15"/><line x1="20" y1="9" x2="20" y2="15"/></svg>Хэмжилт
+    </div>
+    <div class="md-btn" style="color:var(--sell)" onclick="clrDr()">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Арилгах
+    </div>
+  </div>
+  <div class="md-colors">
+    <div class="md-clr on" style="background:#E8F0FE" onclick="mSetClr('#E8F0FE',this)"></div>
+    <div class="md-clr" style="background:#00E5B4" onclick="mSetClr('#00E5B4',this)"></div>
+    <div class="md-clr" style="background:#FF3D6B" onclick="mSetClr('#FF3D6B',this)"></div>
+    <div class="md-clr" style="background:#FFB020" onclick="mSetClr('#FFB020',this)"></div>
+    <div class="md-clr" style="background:#2E8FFF" onclick="mSetClr('#2E8FFF',this)"></div>
+    <div class="md-clr" style="background:#9B6DFF" onclick="mSetClr('#9B6DFF',this)"></div>
+  </div>
+</div>
+
+<!-- Signal Sheet -->
+<div class="mob-sheet" id="mobSheet">
+  <div class="ms-title">ДОХИО ШИНЖИЛГЭЭ</div>
+  <div class="ms-sig none" id="ms-sig">⏳ Шинжилгээ хийж байна...</div>
+  <div class="ms-conf">
+    <div class="ms-conf-bar"><div class="ms-conf-fill wait" id="ms-cfill" style="width:0%"></div></div>
+    <span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:500;min-width:32px;" id="ms-cpct">—</span>
+  </div>
+  <div class="ms-grid">
+    <div class="ms-box">
+      <div class="ms-box-lbl">TAKE PROFIT</div>
+      <div class="ms-box-val buy" id="ms-tp">—</div>
+    </div>
+    <div class="ms-box">
+      <div class="ms-box-lbl">ENTRY</div>
+      <div class="ms-box-val blue" id="ms-en">—</div>
+    </div>
+    <div class="ms-box">
+      <div class="ms-box-lbl">STOP LOSS</div>
+      <div class="ms-box-val sell" id="ms-sl">—</div>
+    </div>
+  </div>
+  <div class="ms-aitxt" id="ms-ai">—</div>
+  <div class="ms-pills" id="ms-pills"></div>
+</div>
+
+<!-- Indicator Sheet -->
+<div class="mob-ind-sheet" id="mobIndSheet">
+  <div class="ms-title">ИНДИКАТОР</div>
+  <div class="mi-grid">
+    <div class="mi-item on" id="mi-bb" onclick="mToggleInd('bb',this)">
+      <div class="mi-check">✓</div><span class="mi-name">Bollinger</span>
+    </div>
+    <div class="mi-item on" id="mi-ma20" onclick="mToggleInd('ma20',this)">
+      <div class="mi-check">✓</div><span class="mi-name">MA 20</span>
+    </div>
+    <div class="mi-item on" id="mi-ma50" onclick="mToggleInd('ma50',this)">
+      <div class="mi-check">✓</div><span class="mi-name">MA 50</span>
+    </div>
+    <div class="mi-item on" id="mi-rsi" onclick="mToggleInd('rsi',this)">
+      <div class="mi-check">✓</div><span class="mi-name">RSI</span>
+    </div>
+    <div class="mi-item on" id="mi-macd" onclick="mToggleInd('macd',this)">
+      <div class="mi-check">✓</div><span class="mi-name">MACD</span>
+    </div>
+    <div class="mi-item" id="mi-stoch" onclick="mToggleInd('stoch',this)">
+      <div class="mi-check"></div><span class="mi-name">Stochastic</span>
+    </div>
+    <div class="mi-item on" id="mi-vol" onclick="mToggleInd('vol',this)">
+      <div class="mi-check">✓</div><span class="mi-name">Volume</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── MOBILE TAB SWITCHING ──
+let mobActive = '';
+function mobTab(tab) {
+  const sheets = ['mobDrawer','mobSheet','mobIndSheet'];
+  const btns = ['mnb-chart','mnb-signal','mnb-draw','mnb-ind'];
+
+  if (mobActive === tab) {
+    // Toggle off
+    sheets.forEach(id => { const el=document.getElementById(id); if(el) el.classList.remove('open'); });
+    mobActive = '';
+    document.querySelectorAll('.mnb').forEach(b=>b.classList.remove('on'));
+    document.getElementById('mnb-chart').classList.add('on');
+    return;
+  }
+  sheets.forEach(id => { const el=document.getElementById(id); if(el) el.classList.remove('open'); });
+  document.querySelectorAll('.mnb').forEach(b=>b.classList.remove('on'));
+
+  if (tab === 'chart') {
+    document.getElementById('mnb-chart').classList.add('on');
+  } else if (tab === 'signal') {
+    document.getElementById('mobSheet').classList.add('open');
+    document.getElementById('mnb-signal').classList.add('on');
+  } else if (tab === 'draw') {
+    document.getElementById('mobDrawer').classList.add('open');
+    document.getElementById('mnb-draw').classList.add('on');
+  } else if (tab === 'ind') {
+    document.getElementById('mobIndSheet').classList.add('open');
+    document.getElementById('mnb-ind').classList.add('on');
+  }
+  mobActive = tab;
+}
+
+function mSetTool(t, el) {
+  setTool(t);
+  document.querySelectorAll('.md-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  // Auto close drawer after tool select
+  setTimeout(()=>{ document.getElementById('mobDrawer').classList.remove('open'); mobActive=''; }, 300);
+}
+
+function mSetClr(c, el) {
+  setClr(c, el);
+  document.querySelectorAll('.md-clr').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function mToggleInd(name, el) {
+  // Sync with desktop toggleInd
+  const deskEl = document.getElementById('ind-'+name);
+  if (deskEl) toggleInd(name, deskEl);
+  el.classList.toggle('on', INDS[name]);
+  el.querySelector('.mi-check').textContent = INDS[name] ? '✓' : '';
+}
+
+// ── SYNC SIGNAL UI TO MOBILE SHEET ──
+const _origAnalyze = analyze;
+// Patch updateUI to also update mobile sheet
+function updateMobSheet() {
+  const spEl = document.getElementById('sigpill');
+  const ms = document.getElementById('ms-sig');
+  if (ms && spEl) {
+    ms.className = spEl.className.replace('sig-pill','ms-sig');
+    ms.textContent = spEl.textContent;
+  }
+  ['cfill','cpct'].forEach(id => {
+    const src = document.getElementById(id);
+    const dst = document.getElementById('ms-'+id.replace('c','c'));
+    if (src && dst) { dst.className = src.className.replace('conf-fill','ms-conf-fill'); dst.style.width = src.style.width; }
+  });
+  const msCfill = document.getElementById('ms-cfill');
+  const cfill = document.getElementById('cfill');
+  if (msCfill && cfill) { msCfill.style.width = cfill.style.width; msCfill.className = cfill.className.replace('conf-fill','ms-conf-fill'); }
+  const msCpct = document.getElementById('ms-cpct');
+  const cpct = document.getElementById('cpct');
+  if (msCpct && cpct) msCpct.textContent = cpct.textContent;
+  const msAi = document.getElementById('ms-ai');
+  const aitxt = document.getElementById('aitxt');
+  if (msAi && aitxt) msAi.textContent = aitxt.textContent;
+  const msPills = document.getElementById('ms-pills');
+  const pills = document.getElementById('pills');
+  if (msPills && pills) msPills.innerHTML = pills.innerHTML;
+  ['tp','sl','en'].forEach(k => {
+    const src = document.getElementById('b'+k.toUpperCase());
+    const dst = document.getElementById('ms-'+k);
+    if (src && dst) dst.textContent = src.textContent;
+  });
+}
+
+// Override analyze to also update mobile
+const origAnalyze2 = analyze;
+window.analyze = async function() {
+  await origAnalyze2();
+  updateMobSheet();
+};
+
+// Touch: close sheets when tapping chart
+document.getElementById('DC').addEventListener('touchstart', () => {
+  ['mobDrawer','mobSheet','mobIndSheet'].forEach(id=>document.getElementById(id)?.classList.remove('open'));
+  mobActive = '';
+  document.querySelectorAll('.mnb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('mnb-chart').classList.add('on');
+}, {passive:true});
+</script>
+
+</body>
+</html>
